@@ -36,7 +36,6 @@ a:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offse
 .section{border-bottom:0;padding:64px 0}
 .section-alt{background:#fff}
 .section h2{color:var(--text);font-weight:800;font-size:clamp(1.6rem,4vw,2.1rem);margin-bottom:30px}
-.section h2::after{content:"";display:block;width:56px;height:4px;border-radius:4px;background:linear-gradient(90deg,var(--gold),var(--gold2));margin-top:10px}
 .section .eyebrow{color:var(--accent);font-weight:700;letter-spacing:2px;font-size:.78rem}
 .service-card,.portfolio-card,.team-card,.app-card{background:#fff;border:1px solid var(--border);border-radius:18px;box-shadow:0 6px 20px rgba(6,26,74,.06);transition:transform .15s,box-shadow .15s,border-color .15s}
 .service-card{border-top:4px solid var(--gold);padding:24px}

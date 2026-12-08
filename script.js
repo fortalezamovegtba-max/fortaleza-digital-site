@@ -214,10 +214,17 @@ db.collection('contato').limit(1).get().then(function(snapshot) {
     btn.style.display = 'flex';
   }
 
+  const info = document.getElementById('contato-info');
+  let links = '';
   if (data.email) {
-    const info = document.getElementById('contato-info');
-    info.innerHTML = `<a href="mailto:${escapeHtml(data.email)}" class="contact-link">${escapeHtml(data.email)}</a>`;
+    links += `<a href="mailto:${escapeHtml(data.email)}" class="contact-link">${escapeHtml(data.email)}</a>`;
   }
+  if (data.whatsapp) {
+    const num = String(data.whatsapp).replace(/\D/g, '');
+    const disp = num.length === 13 ? `(${num.slice(2, 4)}) ${num.slice(4, 9)}-${num.slice(9)}` : num;
+    links += `<a href="https://wa.me/${escapeHtml(data.whatsapp)}" class="contact-link" target="_blank" rel="noopener">WhatsApp: ${escapeHtml(disp)}</a>`;
+  }
+  if (links) info.innerHTML = links;
 }).catch(function(error) {
   console.error('Erro ao carregar contato:', error);
 });
