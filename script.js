@@ -142,7 +142,7 @@ db.collection('portfolio').get().then(function(snapshot) {
 
     const fotos = fotosDoProjeto(data);
     const capaHtml = fotos.length
-      ? `<img src="${escapeHtml(fotos[0].url)}" alt="${escapeHtml(data.titulo || '')}" class="portfolio-img" loading="lazy">`
+      ? `<img src="${escapeHtml(urlMiniatura(fotos[0].url))}" data-original="${escapeHtml(fotos[0].url)}" alt="${escapeHtml(data.titulo || '')}" class="portfolio-img" loading="lazy">`
       : `<div class="portfolio-img-placeholder">Sem foto</div>`;
     const contagemHtml = fotos.length > 1 ? `<span class="portfolio-card-count">${fotos.length} fotos — toque para ver</span>` : '';
 
@@ -326,3 +326,16 @@ Promise.all([
 }).catch(function(error) {
   console.error('Erro ao carregar aplicativos:', error);
 });
+
+// Miniaturas leves nos cartoes do portfolio: tenta a versao "-m.jpg"; se nao existir ou falhar,
+// volta sozinho para a foto original (guardada em data-original).
+function urlMiniatura(url) {
+  const u = String(url || '');
+  return u.indexOf('/imagens/') !== -1 && /\.jpe?g$/i.test(u) ? u.replace(/\.(jpe?g)$/i, '-m.$1') : u;
+}
+document.addEventListener('error', function (e) {
+  const img = e.target;
+  if (img && img.tagName === 'IMG' && img.dataset && img.dataset.original && img.getAttribute('src') !== img.dataset.original) {
+    img.src = img.dataset.original;
+  }
+}, true);
