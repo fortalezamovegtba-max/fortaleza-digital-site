@@ -1,3 +1,98 @@
+// ----- AVISOS NA TELA AO SALVAR (adicionado em 07/12/2026) -----
+// Mostra o que acontece ao salvar (Salvando... / erro / sem resposta) para o botao nunca ficar mudo,
+// e mostra erros do navegador numa caixa vermelha. Fica no inicio do arquivo para pegar erros de carregamento.
+(function () {
+  var TEMPO_MS = window.__TEMPO_SALVAR_MS || 15000;
+  var caixa = null;
+  var linhas = [];
+  var erroEm = 0;
+
+  function mostrarDiag(texto) {
+    try {
+      var t = String(texto == null ? '' : texto).replace(/\s+/g, ' ').slice(0, 220);
+      if (!t) return;
+      linhas.push(t);
+      if (linhas.length > 5) linhas.shift();
+      if (!caixa) {
+        caixa = document.createElement('div');
+        caixa.setAttribute('role', 'alert');
+        caixa.style.cssText = 'position:fixed;left:8px;right:8px;bottom:8px;z-index:99999;background:#7f1d1d;color:#fff;padding:10px 12px;border-radius:8px;font:13px/1.4 sans-serif;white-space:pre-wrap;box-shadow:0 4px 16px rgba(0,0,0,.4)';
+        caixa.onclick = function () { caixa.style.display = 'none'; linhas = []; };
+        document.body.appendChild(caixa);
+      }
+      caixa.style.display = 'block';
+      caixa.textContent = 'Aviso do painel (toque para fechar):\n' + linhas.join('\n');
+    } catch (e) {}
+  }
+
+  window.addEventListener('error', function (e) { mostrarDiag('Erro: ' + (e && e.message)); });
+  window.addEventListener('unhandledrejection', function (e) {
+    var r = e && e.reason;
+    mostrarDiag('Erro: ' + (r && r.message ? r.message : r));
+  });
+  ['error', 'warn'].forEach(function (nivel) {
+    var original = console[nivel];
+    console[nivel] = function () {
+      try {
+        mostrarDiag(nivel + ': ' + Array.prototype.slice.call(arguments).map(function (a) { return a && a.message ? a.message : String(a); }).join(' '));
+      } catch (e) {}
+      return original.apply(console, arguments);
+    };
+  });
+  var alertOriginal = window.alert;
+  window.alert = function (m) {
+    erroEm = Date.now();
+    mostrarDiag(m);
+    return alertOriginal.call(window, m);
+  };
+
+  function el(id) { return document.getElementById(id); }
+
+  // Troca a funcao do botao por uma que avisa "Salvando...", e depois "salvou", "erro" ou "sem resposta".
+  function comAviso(nomeFuncao, o) {
+    var original = window[nomeFuncao];
+    if (typeof original !== 'function') return;
+    window[nomeFuncao] = function () {
+      var inicio = Date.now();
+      o.pronto();
+      var resultado = original.apply(this, arguments);
+      var limite = o.limite ? o.limite() : TEMPO_MS;
+      var espera = setInterval(function () {
+        if (o.salvou()) { clearInterval(espera); return; }
+        if (erroEm >= inicio) { clearInterval(espera); o.falhou(); return; }
+        if (Date.now() - inicio >= limite) {
+          clearInterval(espera);
+          o.semResposta();
+          mostrarDiag('Sem resposta do Firebase em ' + Math.round(limite / 1000) + ' segundos. Nao salvou.');
+        }
+      }, 300);
+      return resultado;
+    };
+  }
+
+  comAviso('salvarContato', {
+    pronto: function () { el('contato-msg').textContent = 'Salvando...'; },
+    salvou: function () { return el('contato-msg').textContent !== 'Salvando...'; },
+    falhou: function () { el('contato-msg').textContent = 'Nao salvou (veja o aviso vermelho).'; },
+    semResposta: function () { el('contato-msg').textContent = 'Sem resposta do Firebase. Nao salvou (veja o aviso vermelho).'; }
+  });
+
+  var nomeInicial = '';
+  comAviso('adicionarMembro', {
+    limite: function () { var f = el('novo-membro-foto'); return f && f.files && f.files.length ? 45000 : TEMPO_MS; },
+    pronto: function () {
+      nomeInicial = el('novo-membro-nome').value.trim();
+      if (nomeInicial) el('novo-membro-foto-status').textContent = 'Salvando...';
+    },
+    salvou: function () {
+      if (nomeInicial && el('novo-membro-nome').value.trim() === '') { el('novo-membro-foto-status').textContent = 'Adicionado a equipe!'; return true; }
+      return false;
+    },
+    falhou: function () { el('novo-membro-foto-status').textContent = 'Nao salvou (veja o aviso vermelho).'; },
+    semResposta: function () { el('novo-membro-foto-status').textContent = 'Sem resposta do Firebase. Nao salvou (veja o aviso vermelho).'; }
+  });
+})();
+
 // ===== ENVIO DE FOTOS =====
 // A chave do ImgBB NÃO mora mais aqui. Código de site é público: quem
 // abre o site, lê. A foto agora vai para o nosso servidor, e é ele que
