@@ -1,0 +1,7 @@
+# Vazamentos antigos, ja resolvidos (nao sao falhas atuais).
+# A chave do ImgBB (usada ate 14/09/2026 nos arquivos do painel) foi apagada pelo dono em 10/12/2026:
+# a conta do ImgBB esta vazia e nao existe mais chave nenhuma. Desde 16/09/2026 as fotos ficam no
+# armazenamento proprio (Cloudflare R2), sem ImgBB. O texto so permanece no historico do git.
+# Cada linha abaixo e a impressao digital do achado (commit:arquivo:regra:linha).
+16fc5faf60608f122baf99e9d1d2ddd0bfc4421a:admin.js:generic-api-key:2
+2ec8e97a83f7ef8abd17236be0c305f0965965ae:admin.js:generic-api-key:3
