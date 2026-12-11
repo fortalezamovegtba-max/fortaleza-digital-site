@@ -185,7 +185,7 @@ db.collection('equipe').get().then(function(snapshot) {
       : `<div class="team-photo team-photo-placeholder">${escapeHtml((data.nome || '?').charAt(0).toUpperCase())}</div>`;
     const linksHtml = `
       <div class="team-links">
-        ${data.whatsapp ? `<a href="https://wa.me/${escapeHtml(data.whatsapp)}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
+        ${data.whatsapp ? `<a href="https://wa.me/${escapeHtml(String(data.whatsapp).replace(/\D/g, ''))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
         ${data.email ? `<a href="mailto:${escapeHtml(data.email)}">E-mail</a>` : ''}
       </div>
     `;
@@ -210,7 +210,7 @@ db.collection('contato').limit(1).get().then(function(snapshot) {
 
   if (data.whatsapp) {
     const btn = document.getElementById('whatsapp-btn');
-    btn.href = 'https://wa.me/' + data.whatsapp;
+    btn.href = 'https://wa.me/' + String(data.whatsapp).replace(/\D/g, '');
     btn.style.display = 'flex';
   }
 
@@ -222,7 +222,7 @@ db.collection('contato').limit(1).get().then(function(snapshot) {
   if (data.whatsapp) {
     const num = String(data.whatsapp).replace(/\D/g, '');
     const disp = num.length === 13 ? `(${num.slice(2, 4)}) ${num.slice(4, 9)}-${num.slice(9)}` : num;
-    links += `<a href="https://wa.me/${escapeHtml(data.whatsapp)}" class="contact-link" target="_blank" rel="noopener">WhatsApp: ${escapeHtml(disp)}</a>`;
+    links += `<a href="https://wa.me/${escapeHtml(num)}" class="contact-link" target="_blank" rel="noopener">WhatsApp: ${escapeHtml(disp)}</a>`;
   }
   if (links) info.innerHTML = links;
 }).catch(function(error) {
