@@ -277,14 +277,38 @@
 
   /* ---------- abas ---------- */
   PN.aba = function (def) { PN.abas.push(def); };
+  /* Menu do rodapé: poucas partes sempre à vista e o botão "Mais" abre o resto numa folha grande (nada de deslizar para o lado). */
+  var ICONES = { resumo: "🏠", textos: "✏️", fotos: "🖼️", posts: "📰", secoes: "🧩", contatos: "✉️", historico: "🕘", conta: "🔒" };
+  function icone(d) { return d.icone || ICONES[d.id] || (String(d.id).indexOf("col-") === 0 ? "📋" : "•"); }
+  function fecharMais() {
+    var f = $("menu-mais"), g = $("menu-fundo"), m = $("aba-mais");
+    if (f) f.hidden = true; if (g) g.hidden = true; if (m) m.setAttribute("aria-expanded", "false");
+  }
+  function alternarMais() {
+    var f = $("menu-mais"); if (!f) return;
+    if (!f.hidden) { fecharMais(); return; }
+    f.hidden = false; $("menu-fundo").hidden = false; $("aba-mais").setAttribute("aria-expanded", "true");
+    var p = f.querySelector("button"); if (p) p.focus();
+  }
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") { var m = $("menu-mais"); if (m && !m.hidden) { fecharMais(); var b = $("aba-mais"); if (b) b.focus(); } } });
   function montarAbas() {
     var barra = limpar($("abas")), lista = PN.abas.filter(function (d) { return !d.visivel || d.visivel(); })
       .sort(function (x, y) { return (x.ordem || 50) - (y.ordem || 50); });
-    lista.forEach(function (d) {
-      var b = h("button", { type: "button", class: "aba", id: "aba-" + d.id, role: "tab", "aria-selected": "false", onclick: function () { abrir(d.id); } },
-        h("span", { text: d.rotulo }), h("span", { class: "selo", id: "selo-" + d.id, hidden: true }));
-      barra.appendChild(b);
-    });
+    var fixos = C.menuPrincipal || ["resumo", "textos", "contatos"];
+    var noRodape = lista.filter(function (d) { return fixos.indexOf(d.id) >= 0; }), noMais = lista.filter(function (d) { return fixos.indexOf(d.id) < 0; });
+    var posicao = {}; lista.forEach(function (d, i) { posicao[d.id] = Math.min(i, 30); });
+    function botao(d, classe) {
+      return h("button", { type: "button", class: classe + " ord-" + posicao[d.id], id: "aba-" + d.id, role: "tab", "aria-selected": "false", onclick: function () { fecharMais(); abrir(d.id); } },
+        h("span", { class: "aba-ico", "aria-hidden": "true", text: icone(d) }), h("span", { class: "aba-rot", text: d.rotulo }), h("span", { class: "selo", id: "selo-" + d.id, hidden: true }));
+    }
+    var fundo = h("div", { class: "menu-fundo", id: "menu-fundo", hidden: true, onclick: fecharMais });
+    var folha = h("div", { class: "menu-folha", id: "menu-mais", role: "tablist", "aria-label": "Outras partes do painel", hidden: true });
+    noMais.forEach(function (d) { folha.appendChild(botao(d, "aba")); });
+    var rodape = h("div", { class: "barra" });
+    noRodape.forEach(function (d) { rodape.appendChild(botao(d, "aba")); });
+    if (noMais.length) rodape.appendChild(h("button", { type: "button", class: "aba", id: "aba-mais", "aria-haspopup": "true", "aria-expanded": "false", "aria-controls": "menu-mais", onclick: alternarMais },
+      h("span", { class: "aba-ico", "aria-hidden": "true", text: "☰" }), h("span", { class: "aba-rot", text: "Mais" })));
+    barra.appendChild(fundo); barra.appendChild(folha); barra.appendChild(rodape);
     var inicial = lista.filter(function (d) { return d.id === PN.atual; })[0] || lista[0];
     abrir(inicial.id, true);
     lista.forEach(function (d) { if (d.selo) d.selo().then(function (n) { PN.selo(d.id, n); }).catch(function () {}); });
@@ -293,7 +317,8 @@
   async function abrir(id, forcar) {
     if (!forcar && PN.sujo && !(await confirmar("Há alterações que ainda não foram salvas. Trocar de aba mesmo assim?", "Trocar"))) return;
     PN.sujo = false; PN.atual = id;
-    PN.abas.forEach(function (d) { var b = $("aba-" + d.id); if (b) b.setAttribute("aria-selected", d.id === id ? "true" : "false"); });
+    PN.abas.forEach(function (d) { var b = $("aba-" + d.id); if (!b) return; var sel = d.id === id; b.setAttribute("aria-selected", sel ? "true" : "false"); if (sel) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+    var mais = $("aba-mais"); if (mais) mais.classList.toggle("ativo", !!($("menu-mais") && $("menu-mais").querySelector("#aba-" + id)));
     var area = limpar($("area")), def = PN.abas.filter(function (d) { return d.id === id; })[0];
     area.appendChild(h("p", { class: "carregando", text: "Carregando…" }));
     try { var corpo = h("div", { class: "aba-corpo" }); await def.montar(corpo); limpar(area).appendChild(corpo); }
