@@ -1,5 +1,3 @@
-# Falsos positivos conferidos em 29/11/2026.
-# firebase-config.js: a apiKey do Firebase web e publica por desenho (identifica o projeto
-# no navegador). A protecao real e a restricao por dominio no Google Cloud + regras do Firestore.
-# Segredo de verdade (ex.: chave do ImgBB) nao fica neste repositorio: mora no servidor.
-firebase-config.js
+# Biblioteca oficial do Supabase (supabase-js 2.45.0) copiada sem alteração; não é código nosso.
+# sha256 53eec6009c7ce5aad579a7979aee72a251323e84ef2f15bfd6fcd2fbc5b21245
+supabase.js
