@@ -260,11 +260,16 @@
     catch (e) { aviso(msg, "erro", erroTxt(e)); } finally { btn.disabled = false; }
   }
 
+  /* O link do e-mail de troca de senha SEMPRE leva ao endereço oficial guardado na configuração do site, nunca a um endereço vindo do navegador ou do pedido. */
+  function enderecoFixoDoPainel() {
+    var base = String(C.siteUrl || "").replace(/\/+$/, "");
+    return /^https:\/\/[a-z0-9.-]+$/i.test(base) ? base + "/painel/" : location.origin + location.pathname;
+  }
   async function esqueci(ev) {
     ev.preventDefault();
     var msg = $("msg-login"), email = $("email").value.trim();
     if (!email) return aviso(msg, "erro", "Digite o seu e-mail acima e toque de novo em “Esqueci a senha”.");
-    try { ok(await sb.auth.resetPasswordForEmail(email, { redirectTo: location.origin + location.pathname })); }
+    try { ok(await sb.auth.resetPasswordForEmail(email, { redirectTo: enderecoFixoDoPainel() })); }
     catch (e) { /* não revela se o e-mail existe */ }
     aviso(msg, "info", "Se esse e-mail tiver acesso, você vai receber um link para criar uma senha nova.");
   }
