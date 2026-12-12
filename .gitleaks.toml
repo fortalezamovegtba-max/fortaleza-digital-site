@@ -1,10 +1,16 @@
-title = "Fortaleza Digital - gitleaks"
+# Regras do Gitleaks deste repositório (criado em 12/12/2026).
+# Mantém TODAS as regras padrão e só pula a biblioteca oficial do Supabase copiada sem alteração.
+# Arquivo: supabase.js = @supabase/supabase-js 2.45.0 (dist/umd/supabase.js), sha256
+# 53eec6009c7ce5aad579a7979aee72a251323e84ef2f15bfd6fcd2fbc5b21245
+# O alerta "generic-api-key" nessa biblioteca é falso: o trecho apontado são nomes de funções do código dela, não uma chave.
+# Se trocar a versão da biblioteca, confira o sha256 de novo.
+title = "Fortaleza - regras do Gitleaks"
 
 [extend]
 useDefault = true
 
-[[allowlists]]
-description = "Chave web do Firebase em firebase-config.js: publica por desenho (identifica o projeto no navegador). Conferido em 29/11/2026. Vale so para este arquivo e so para o formato AIza; qualquer outro segredo continua sendo detectado. A protecao real e a restricao da chave por dominio no Google Cloud e as regras do Firestore."
-condition = "AND"
-paths = ['''(^|/)firebase-config\.js$''']
-regexes = ['''AIza[0-9A-Za-z_\-]{35}''']
+[allowlist]
+description = "Biblioteca oficial supabase-js 2.45.0 sem alteração"
+paths = [
+  '''(^|/)supabase\.js$''',
+]
