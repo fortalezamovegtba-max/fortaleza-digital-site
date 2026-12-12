@@ -3,6 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://xefeimjmvofeujcqlnuv.supabase.co; connect-src 'self' https://xefeimjmvofeujcqlnuv.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
 <title>Fortaleza Digital Security — Segurança e Tecnologia</title>
 <meta name="description" content="Criação de sites, aplicativos e proteção digital para o seu negócio.">
 <link rel="canonical" href="https://fortalezadigitalsecurity.com.br/"> <!-- nosemgrep: html.security.audit.missing-integrity.missing-integrity (canonical: não carrega arquivo) -->
@@ -37,23 +38,23 @@
 <header class="site-header">
   <div class="container header-inner">
     <div class="brand">
-      <span class="brand-mark"><img src="logo.png" width="44" height="44" alt="Fortaleza Digital Security" style="display:block;border-radius:50%"></span>
+      <span class="brand-mark"><img src="logo.png" width="44" height="44" alt="Fortaleza Digital Security"></span>
       <div>
         <p class="brand-name">FORTALEZA <b>DIGITAL</b></p>
         <p class="brand-tag">Segurança e Tecnologia</p>
       </div>
     </div>
     <nav class="site-nav">
-      <a href="#servicos">Serviços</a>
-      <a href="#portfolio">Portfólio</a>
-      <a href="#aplicativos" id="nav-apps" style="display:none">Apps</a>
-      <a href="#equipe">Equipe</a>
-      <a href="#contato">Contato</a>
+      <a href="#servicos" data-nav="servicos">Serviços</a>
+      <a href="#portfolio" data-nav="portfolio">Portfólio</a>
+      <a href="#aplicativos" data-nav="aplicativos" hidden>Apps</a>
+      <a href="#equipe" data-nav="equipe" hidden>Equipe</a>
+      <a href="#contato" data-nav="contato">Contato</a>
     </nav>
   </div>
 </header>
 
-<div id="banner-wrap" class="banner-wrap" style="display:none">
+<div id="banner-wrap" class="banner-wrap" hidden>
   <img id="banner-img" class="banner-img" alt="Fortaleza Digital">
 </div>
 
@@ -78,7 +79,7 @@
     </div>
   </section>
 
-  <section id="servicos" class="section">
+  <section id="servicos" class="section" data-sec="servicos">
     <div class="container">
       <p class="eyebrow">O que fazemos</p>
       <h2>Nossos serviços</h2>
@@ -89,7 +90,7 @@
     </div>
   </section>
 
-  <section id="portfolio" class="section section-alt">
+  <section id="portfolio" class="section section-alt" data-sec="portfolio">
     <div class="container">
       <p class="eyebrow">Projetos</p>
       <h2>Portfólio</h2>
@@ -99,7 +100,7 @@
     </div>
   </section>
 
-  <section id="aplicativos" class="section" style="display:none">
+  <section id="aplicativos" class="section" data-sec="aplicativos" hidden>
     <div class="container">
       <p class="eyebrow">Loja</p>
       <h2>Aplicativos</h2>
@@ -108,7 +109,7 @@
     </div>
   </section>
 
-  <section id="equipe" class="section" style="display:none">
+  <section id="equipe" class="section" data-sec="equipe" hidden>
     <div class="container">
       <p class="eyebrow">Quem atende você</p>
       <h2>Equipe</h2>
@@ -116,14 +117,24 @@
     </div>
   </section>
 
-  <section id="contato" class="section">
+  <section id="contato" class="section" data-sec="contato">
     <div class="container contact-inner">
       <p class="eyebrow">Fale com a gente</p>
       <h2>Contato</h2>
-      <p class="contact-desc">Me conta o que você precisa e eu retorno com uma proposta.</p>
+      <p class="contact-desc" id="contato-texto">Me conta o que você precisa e eu retorno com uma proposta.</p>
       <div class="contact-links" id="contato-info">
         <a href="mailto:fortalezadigitalsecurity@gmail.com" class="contact-link">fortalezadigitalsecurity@gmail.com</a>
       </div>
+      <form id="form-contato" class="form-contato" novalidate>
+        <h3 id="form-titulo">Prefere que a gente te chame?</h3>
+        <p id="form-texto">Deixe seu nome e um telefone ou e-mail. Eu respondo pelo WhatsApp ou e-mail.</p>
+        <label for="fc-nome">Seu nome</label><input id="fc-nome" type="text" maxlength="120" autocomplete="name">
+        <label for="fc-contato">Telefone ou e-mail</label><input id="fc-contato" type="text" maxlength="160" autocomplete="tel">
+        <label for="fc-msg">O que você precisa? (opcional)</label><textarea id="fc-msg" rows="3" maxlength="2000"></textarea>
+        <input id="fc-site" class="armadilha" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <button id="fc-enviar" class="cta" type="submit">Enviar</button>
+        <div id="fc-retorno" class="fc-retorno" role="status" aria-live="polite"></div>
+      </form>
     </div>
   </section>
 
@@ -135,13 +146,13 @@
   </div>
 </footer>
 
-<a id="whatsapp-btn" href="#" class="whatsapp-float" target="_blank" rel="noopener" aria-label="Falar no WhatsApp" style="display:none">
+<a id="whatsapp-btn" href="#" class="whatsapp-float" target="_blank" rel="noopener" aria-label="Falar no WhatsApp" hidden>
   <svg viewBox="0 0 24 24" width="28" height="28" fill="#fff"><path d="M20.5 3.5A11.8 11.8 0 0 0 12 0C5.4 0 0 5.4 0 12c0 2.1.6 4.2 1.6 6L0 24l6.2-1.6c1.7.9 3.7 1.4 5.8 1.4 6.6 0 12-5.4 12-12 0-3.2-1.2-6.2-3.5-8.3ZM12 21.8c-1.9 0-3.7-.5-5.3-1.4l-.4-.2-3.7 1 1-3.6-.2-.4A9.7 9.7 0 0 1 2.2 12c0-5.4 4.4-9.8 9.8-9.8 2.6 0 5.1 1 6.9 2.9a9.7 9.7 0 0 1 2.9 6.9c0 5.4-4.4 9.8-9.8 9.8Zm5.4-7.3c-.3-.1-1.7-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.1-.2.2-.3.2-.6.1-.3-.1-1.2-.4-2.3-1.4-.9-.8-1.4-1.7-1.6-2-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.1.2-.3.3-.5.1-.2 0-.4 0-.5 0-.1-.7-1.6-.9-2.2-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3 4.8 4.3.7.3 1.2.5 1.6.6.7.2 1.3.2 1.8.1.5-.1 1.7-.7 1.9-1.3.2-.7.2-1.2.2-1.3-.1-.1-.3-.2-.6-.3Z"/></svg>
 </a>
 
-<div id="lightbox" class="lightbox" style="display:none" onclick="if(event.target===this) fecharLightbox()">
+<div id="lightbox" class="lightbox" hidden>
   <div class="lightbox-inner">
-    <button class="lightbox-close" onclick="fecharLightbox()" type="button" aria-label="Fechar">×</button>
+    <button class="lightbox-close" id="lightbox-fechar" type="button" aria-label="Fechar">×</button>
     <h3 id="lightbox-titulo"></h3>
     <p id="lightbox-meta" class="lightbox-meta"></p>
     <p id="lightbox-descricao"></p>
@@ -150,15 +161,9 @@
   </div>
 </div>
 
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js" integrity="sha384-sEVIly94UBRLKWdkYoPpSG7GD/e79YHMrxVyZaOk712Ga7+EAw6w1EFi+xBzBdd+" crossorigin="anonymous"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js" integrity="sha384-M481iNZJtbpypKgvlvZ+78Giq0BsewFLk5r2k+MOcGXlwKCc27DQRZ+WCV/zpmpC" crossorigin="anonymous"></script>
-<script src="firebase-config.js"></script>
+<script src="supabase.js"></script>
+<script src="config.js"></script>
 <script src="whatsapp.js"></script>
 <script src="script.js"></script>
-<script>
-if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) {
-  window.addEventListener("load", function () { navigator.serviceWorker.register("sw.js").catch(function () {}); });
-}
-</script>
 </body>
 </html>

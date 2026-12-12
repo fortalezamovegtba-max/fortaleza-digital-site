@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://xefeimjmvofeujcqlnuv.supabase.co; connect-src 'self' https://xefeimjmvofeujcqlnuv.supabase.co; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'; frame-src 'none'; object-src 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#0b1f3a">
+<title>Painel do site</title>
+<link rel="icon" type="image/png" href="icone-192.png">
+<link rel="apple-touch-icon" href="icone-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="painel.css">
+</head>
+<body>
+<header class="topo"><div class="topo-in">
+  <strong id="marca" class="marca">Painel</strong>
+  <span id="papel" class="papel" hidden></span>
+  <button id="btn-sair" class="btn mini" type="button" hidden>Sair</button>
+</div></header>
+
+<div id="offline" class="aviso erro faixa" hidden>Sem internet. Você pode olhar, mas nada será salvo até a conexão voltar.</div>
+
+<main class="miolo">
+  <noscript><p class="aviso erro">Este painel precisa do JavaScript ligado no navegador.</p></noscript>
+
+  <section id="tela-login" class="tela" hidden>
+    <h1>Entrar no painel</h1>
+    <p class="sub dica"></p>
+    <form id="form-login" novalidate>
+      <div class="campo"><label for="email">E-mail</label><input id="email" type="email" autocomplete="username" inputmode="email" required></div>
+      <div class="campo"><label for="senha">Senha</label><input id="senha" type="password" autocomplete="current-password" required></div>
+      <div id="msg-login" class="aviso" role="alert"></div>
+      <button id="btn-entrar" class="btn forte largo" type="submit">Entrar</button>
+    </form>
+    <p class="rodape-tela"><a href="#" id="esqueci">Esqueci a senha</a></p>
+  </section>
+
+  <section id="tela-codigo" class="tela" hidden>
+    <h1>Verificação em duas etapas</h1>
+    <p class="dica">Abra o aplicativo autenticador e digite o código de 6 números.</p>
+    <form id="form-codigo" novalidate>
+      <div class="campo"><label for="codigo">Código de 6 números</label><input id="codigo" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7"></div>
+      <div id="msg-codigo" class="aviso" role="alert"></div>
+      <button id="btn-codigo" class="btn forte largo" type="submit">Confirmar</button>
+    </form>
+    <p class="rodape-tela"><a href="#" id="codigo-voltar">Voltar para o login</a></p>
+  </section>
+
+  <section id="tela-senha" class="tela" hidden>
+    <h1>Criar uma senha nova</h1>
+    <p class="dica">Escolha uma senha forte: pelo menos 10 caracteres, com letras e números.</p>
+    <form id="form-senha" novalidate>
+      <div class="campo"><label for="nova1">Nova senha</label><input id="nova1" type="password" autocomplete="new-password" minlength="10"></div>
+      <div class="campo"><label for="nova2">Repita a nova senha</label><input id="nova2" type="password" autocomplete="new-password" minlength="10"></div>
+      <div id="msg-senha" class="aviso" role="alert"></div>
+      <button id="btn-senha" class="btn forte largo" type="submit">Salvar senha</button>
+    </form>
+  </section>
+
+  <section id="tela-semacesso" class="tela" hidden>
+    <h1>Sem acesso</h1>
+    <p>Esta conta não tem permissão para usar este painel. Fale com o responsável pelo site.</p>
+    <button id="btn-sair2" class="btn largo" type="button">Sair</button>
+  </section>
+
+  <section id="tela-painel" hidden>
+    <nav id="abas" class="abas" role="tablist" aria-label="Partes do painel"></nav>
+    <div id="area" aria-live="polite"></div>
+  </section>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="supabase.js"></script>
+<script src="config.js"></script>
+<script src="nucleo.js"></script>
+<script src="abas-conteudo.js"></script>
+<script src="abas-gestao.js"></script>
+</body>
+</html>
