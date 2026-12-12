@@ -1,348 +1,223 @@
-document.getElementById('ano').textContent = new Date().getFullYear();
+/* Site da Fortaleza Digital Security: lê tudo do banco novo (tabelas site_*). Sem código dentro do HTML; textos entram como texto (nunca como HTML). */
+(function () {
+  'use strict';
+  var C = window.FD_CONFIG, SITE = 'digital', CACHE = 'fd-dados-v2';
+  var sb = window.supabase ? window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY) : null;
+  var $ = function (id) { return document.getElementById(id); };
+  var ordemPadrao = ['servicos', 'portfolio', 'aplicativos', 'equipe', 'contato'];
+  var whatsLoja = '';
 
-const TEMAS = {
-  'teal-escuro':      { bg: '#0B1220', texto: '#F1F5F9', destaque: '#2DD4BF' },
-  'azul-cibernetico': { bg: '#0A0E1A', texto: '#E8EEF7', destaque: '#4C8DFF' },
-  'verde-seguranca':  { bg: '#0A140D', texto: '#E5F2E8', destaque: '#4ADE80' },
-  'grafite':          { bg: '#161819', texto: '#F0F0F0', destaque: '#2DD4BF' },
-  'claro-corporativo':{ bg: '#F4F6F9', texto: '#12181F', destaque: '#0F6E63' },
-  'roxo-tech':        { bg: '#120A1A', texto: '#F0EAF5', destaque: '#9D6FE0' }
-};
-const TEMA_PADRAO = 'teal-escuro';
-const CACHE_CONFIG_CHAVE = 'fortaleza_config_cache';
+  $('ano').textContent = new Date().getFullYear();
 
-function ajustarCor(hex, quantidade) {
-  hex = hex.replace('#', '');
-  if (hex.length === 3) hex = hex.split('').map(function(c) { return c + c; }).join('');
-  const num = parseInt(hex, 16);
-  let r = (num >> 16) + quantidade;
-  let g = ((num >> 8) & 0x00FF) + quantidade;
-  let b = (num & 0x0000FF) + quantidade;
-  r = Math.max(0, Math.min(255, r));
-  g = Math.max(0, Math.min(255, g));
-  b = Math.max(0, Math.min(255, b));
-  return '#' + (0x1000000 + r * 0x10000 + g * 0x100 + b).toString(16).slice(1).toUpperCase();
-}
-
-function aplicarTema(config) {
-  const tema = TEMAS[config.tema] || TEMAS[TEMA_PADRAO];
-  const raiz = document.documentElement.style;
-  raiz.setProperty('--bg', tema.bg);
-  raiz.setProperty('--surface', ajustarCor(tema.bg, 14));
-  raiz.setProperty('--surface-2', ajustarCor(tema.bg, 8));
-  raiz.setProperty('--border', ajustarCor(tema.bg, 40));
-  raiz.setProperty('--danger-bg', ajustarCor(tema.bg, 12));
-  raiz.setProperty('--success-bg', ajustarCor(tema.bg, 12));
-  raiz.setProperty('--text', tema.texto);
-  raiz.setProperty('--text-muted', ajustarCor(tema.texto, -60));
-  raiz.setProperty('--accent', tema.destaque);
-  raiz.setProperty('--accent-dim', ajustarCor(tema.destaque, -35));
-  raiz.setProperty('--escala-fonte', config.escalaFonte || '1');
-}
-
-// Pega uma lista de fotos do projeto, seja no formato novo (fotos: [...])
-// ou no formato antigo de projetos já cadastrados (imagem única) — assim
-// nada que já estava publicado quebra.
-function fotosDoProjeto(data) {
-  if (Array.isArray(data.fotos) && data.fotos.length) return data.fotos;
-  if (data.imagem) return [{ url: data.imagem }];
-  return [];
-}
-
-let PROJETOS_CACHE = {};
-
-function abrirLightbox(id) {
-  const data = PROJETOS_CACHE[id];
-  if (!data) return;
-  document.getElementById('lightbox-titulo').textContent = data.titulo || '';
-  document.getElementById('lightbox-descricao').textContent = data.descricao || '';
-  document.getElementById('lightbox-meta').textContent = '';
-  document.getElementById('lightbox-acoes').innerHTML = '';
-  const fotos = fotosDoProjeto(data);
-  const container = document.getElementById('lightbox-fotos');
-  container.innerHTML = fotos.map(function(f) {
-    return '<img src="' + escapeHtml(f.url) + '" alt="' + escapeHtml(data.titulo || '') + '">';
-  }).join('');
-  document.getElementById('lightbox').style.display = 'flex';
-}
-
-function fecharLightbox() {
-  document.getElementById('lightbox').style.display = 'none';
-}
-
-// Carrega configurações visuais (tema/tamanho de texto) — aplica cache
-// local na hora, depois confirma com o Firestore.
-try {
-  const emCache = localStorage.getItem(CACHE_CONFIG_CHAVE);
-  if (emCache) aplicarTema(JSON.parse(emCache));
-} catch (e) {}
-
-db.collection('conteudo').limit(1).get().then(function(snapshot) {
-  if (snapshot.empty) return;
-  const data = snapshot.docs[0].data();
-  if (data.eyebrow) document.getElementById('hero-eyebrow').textContent = data.eyebrow;
-  if (data.titulo) document.getElementById('hero-titulo').textContent = data.titulo;
-  if (data.descricao) document.getElementById('hero-descricao').textContent = data.descricao;
-  if (data.botao) document.getElementById('hero-botao').textContent = data.botao;
-  if (data.bannerUrl) {
-    document.getElementById('banner-img').src = data.bannerUrl;
-    document.getElementById('banner-wrap').style.display = 'block';
+  function el(tag, attrs, filhos) {
+    var e = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      var v = attrs[k];
+      if (v === null || v === undefined || v === false) return;
+      if (k === 'text') e.textContent = v; else if (k === 'class') e.className = v; else e.setAttribute(k, v === true ? '' : v);
+    });
+    (filhos || []).forEach(function (f) { if (f) e.appendChild(typeof f === 'string' ? document.createTextNode(f) : f); });
+    return e;
   }
-  aplicarTema(data);
-  try { localStorage.setItem(CACHE_CONFIG_CHAVE, JSON.stringify(data)); } catch (e) {}
-}).catch(function(error) {
-  console.error('Erro ao carregar textos:', error);
-});
+  function limpar(e) { while (e.firstChild) e.removeChild(e.firstChild); return e; }
+  function ler() { try { return JSON.parse(localStorage.getItem(CACHE) || 'null'); } catch (e) { return null; } }
+  function guardar(d) { try { localStorage.setItem(CACHE, JSON.stringify(d)); } catch (e) { /* sem cache */ } }
 
-// Carrega os serviços do Firestore
-db.collection('serviços').orderBy('ordem').get().then(function(snapshot) {
-  const container = document.getElementById('servicos-lista');
-  container.innerHTML = '';
+  var D = { textos: [], settings: null, itens: [], fotos: [] };
+  var porId = {};   // itens do portfólio e dos apps, para abrir a janela de detalhes
 
-  if (snapshot.empty) {
-    container.innerHTML = '<p class="loading-msg">Nenhum serviço cadastrado ainda.</p>';
-    return;
+  function texto(k) { var r = D.textos.filter(function (x) { return x.key === k; })[0]; return r && String(r.value || '').trim() ? String(r.value) : ((C.DEFAULTS || {})[k] || ''); }
+  function itens(col) { return D.itens.filter(function (i) { return i.colecao === col; }).sort(function (a, b) { return (a.position - b.position) || String(a.titulo).localeCompare(String(b.titulo)); }); }
+  function fotosDe(grupo, ref) { return D.fotos.filter(function (f) { return f.grupo === grupo && (ref === undefined || f.ref === ref) && C.fotoOficial(f.url); }).sort(function (a, b) { return a.position - b.position; }); }
+  function setTexto(id, v) { var e = $(id); if (e && v) e.textContent = v; }
+
+  // ---------- janela de detalhes ----------
+  var lb = $('lightbox');
+  function abrirJanela(titulo, meta, descricao, acoes, fotos, nomeAlt) {
+    $('lightbox-titulo').textContent = titulo || '';
+    $('lightbox-meta').textContent = meta || '';
+    $('lightbox-descricao').textContent = descricao || '';
+    var ac = limpar($('lightbox-acoes')); (acoes || []).forEach(function (a) { ac.appendChild(a); });
+    var fx = limpar($('lightbox-fotos'));
+    (fotos || []).forEach(function (f) { fx.appendChild(el('img', { src: f.url, alt: f.alt || nomeAlt || '', loading: 'lazy' })); });
+    lb.hidden = false;
   }
+  function fecharJanela() { lb.hidden = true; }
+  $('lightbox-fechar').addEventListener('click', fecharJanela);
+  lb.addEventListener('click', function (e) { if (e.target === lb) fecharJanela(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !lb.hidden) fecharJanela(); });
 
-  snapshot.forEach(function(doc) {
-    const data = doc.data();
-    const card = document.createElement('article');
-    card.className = 'service-card';
-    card.innerHTML = `
-      <h3>${escapeHtml(data.titulo || '')}</h3>
-      <p>${escapeHtml(data.descricao || '')}</p>
-    `;
-    container.appendChild(card);
-  });
-}).catch(function(error) {
-  console.error('Erro ao carregar serviços:', error);
-  document.getElementById('servicos-lista').innerHTML = '<p class="loading-msg">Não foi possível carregar os serviços agora.</p>';
-});
-
-// Carrega o portfólio do Firestore
-db.collection('portfolio').get().then(function(snapshot) {
-  const container = document.getElementById('portfolio-lista');
-  container.innerHTML = '';
-
-  if (snapshot.empty) {
-    container.innerHTML = '<div class="portfolio-empty"><p>Os projetos entram aqui conforme forem ficando prontos.</p></div>';
-    return;
-  }
-
-  let hasRealProject = false;
-
-  snapshot.forEach(function(doc) {
-    const data = doc.data();
-    if (data.tipo === 'app') return; // apps da loja aparecem na seção Aplicativos
-    if (data.titulo === 'Em breve' && !data.descricao) {
-      return; // ignora o placeholder inicial
+  // ---------- partes do site ----------
+  function aplicarTextos() {
+    setTexto('hero-eyebrow', texto('hero_eyebrow'));
+    setTexto('hero-descricao', texto('hero_descricao'));
+    setTexto('hero-botao', texto('hero_botao'));
+    setTexto('contato-texto', texto('contato_texto'));
+    setTexto('form-titulo', texto('form_titulo'));
+    setTexto('form-texto', texto('form_texto'));
+    var t = texto('hero_titulo');
+    if (t) {   // *palavra* vira destaque colorido
+      var h = limpar($('hero-titulo'));
+      t.split('*').forEach(function (parte, i) { if (parte) h.appendChild(i % 2 ? el('span', { class: 'accent', text: parte }) : document.createTextNode(parte)); });
     }
-    hasRealProject = true;
-    PROJETOS_CACHE[doc.id] = data;
-
-    const fotos = fotosDoProjeto(data);
-    const capaHtml = fotos.length
-      ? `<img src="${escapeHtml(urlMiniatura(fotos[0].url))}" data-original="${escapeHtml(fotos[0].url)}" alt="${escapeHtml(data.titulo || '')}" class="portfolio-img" loading="lazy">`
-      : `<div class="portfolio-img-placeholder">Sem foto</div>`;
-    const contagemHtml = fotos.length > 1 ? `<span class="portfolio-card-count">${fotos.length} fotos — toque para ver</span>` : '';
-
-    const card = document.createElement('button');
-    card.type = 'button';
-    card.className = 'portfolio-card';
-    card.onclick = function() { abrirLightbox(doc.id); };
-    card.innerHTML = `
-      ${capaHtml}
-      <div class="portfolio-card-body">
-        <h3>${escapeHtml(data.titulo || '')}</h3>
-        <p>${escapeHtml(data.descricao || '')}</p>
-        ${contagemHtml}
-      </div>
-    `;
-    container.appendChild(card);
-  });
-
-  if (!hasRealProject) {
-    container.innerHTML = '<div class="portfolio-empty"><p>Os projetos entram aqui conforme forem ficando prontos.</p></div>';
-  }
-}).catch(function(error) {
-  console.error('Erro ao carregar portfólio:', error);
-});
-
-// Carrega a equipe (contatos adicionais) do Firestore
-db.collection('equipe').get().then(function(snapshot) {
-  if (snapshot.empty) return;
-
-  const secao = document.getElementById('equipe');
-  const container = document.getElementById('equipe-lista');
-  container.innerHTML = '';
-
-  snapshot.forEach(function(doc) {
-    const data = doc.data();
-    const card = document.createElement('article');
-    card.className = 'team-card';
-    const fotoHtml = data.foto
-      ? `<img src="${escapeHtml(data.foto)}" alt="${escapeHtml(data.nome || '')}" class="team-photo">`
-      : `<div class="team-photo team-photo-placeholder">${escapeHtml((data.nome || '?').charAt(0).toUpperCase())}</div>`;
-    const linksHtml = `
-      <div class="team-links">
-        ${data.whatsapp ? `<a href="https://wa.me/${escapeHtml(String(data.whatsapp).replace(/\D/g, ''))}" target="_blank" rel="noopener">WhatsApp</a>` : ''}
-        ${data.email ? `<a href="mailto:${escapeHtml(data.email)}">E-mail</a>` : ''}
-      </div>
-    `;
-    card.innerHTML = `
-      ${fotoHtml}
-      <h3>${escapeHtml(data.nome || '')}</h3>
-      <p class="team-cargo">${escapeHtml(data.cargo || '')}</p>
-      ${linksHtml}
-    `;
-    container.appendChild(card);
-  });
-
-  secao.style.display = '';
-}).catch(function(error) {
-  console.error('Erro ao carregar equipe:', error);
-});
-
-// Carrega o WhatsApp e e-mail de contato
-db.collection('contato').limit(1).get().then(function(snapshot) {
-  if (snapshot.empty) return;
-  const data = snapshot.docs[0].data();
-
-  if (data.whatsapp) {
-    const btn = document.getElementById('whatsapp-btn');
-    btn.href = 'https://wa.me/' + String(data.whatsapp).replace(/\D/g, '');
-    btn.style.display = 'flex';
+    var f = fotosDe('banner')[0];
+    if (f) { $('banner-img').src = f.url; $('banner-wrap').hidden = false; } else { $('banner-wrap').hidden = true; }
   }
 
-  const info = document.getElementById('contato-info');
-  let links = '';
-  if (data.email) {
-    links += `<a href="mailto:${escapeHtml(data.email)}" class="contact-link">${escapeHtml(data.email)}</a>`;
+  function aplicarServicos() {
+    var box = limpar($('servicos-lista')), lista = itens('servicos');
+    if (!lista.length) { box.appendChild(el('p', { class: 'loading-msg', text: 'Nenhum serviço cadastrado ainda.' })); return; }
+    lista.forEach(function (s) { box.appendChild(el('article', { class: 'service-card' }, [el('h3', { text: s.titulo || '' }), el('p', { text: s.texto || '' })])); });
   }
-  if (data.whatsapp) {
-    const num = String(data.whatsapp).replace(/\D/g, '');
-    const disp = num.length === 13 ? `(${num.slice(2, 4)}) ${num.slice(4, 9)}-${num.slice(9)}` : num;
-    links += `<a href="https://wa.me/${escapeHtml(num)}" class="contact-link" target="_blank" rel="noopener">WhatsApp: ${escapeHtml(disp)}</a>`;
+
+  function aplicarPortfolio() {
+    var box = limpar($('portfolio-lista')), lista = itens('portfolio');
+    if (!lista.length) { box.appendChild(el('div', { class: 'portfolio-empty' }, [el('p', { text: 'Os projetos entram aqui conforme forem ficando prontos.' })])); return; }
+    lista.forEach(function (p) {
+      porId[p.id] = p;
+      var fotos = fotosDe('item-portfolio', p.id);
+      var capa = fotos.length ? el('img', { src: fotos[0].url, alt: fotos[0].alt || p.titulo || '', class: 'portfolio-img', loading: 'lazy' }) : el('div', { class: 'portfolio-img-placeholder', text: 'Sem foto' });
+      var card = el('button', { type: 'button', class: 'portfolio-card' }, [capa, el('div', { class: 'portfolio-card-body' }, [
+        el('h3', { text: p.titulo || '' }), el('p', { text: p.texto || '' }),
+        fotos.length > 1 ? el('span', { class: 'portfolio-card-count', text: fotos.length + ' fotos — toque para ver' }) : null])]);
+      card.addEventListener('click', function () { abrirJanela(p.titulo, '', p.texto, [], fotos, p.titulo); });
+      box.appendChild(card);
+    });
   }
-  if (links) info.innerHTML = links;
-}).catch(function(error) {
-  console.error('Erro ao carregar contato:', error);
-});
 
-function escapeHtml(str) {
-  const div = document.createElement('div');
-  div.textContent = str;
-  return div.innerHTML;
-}
-
-// ===================== LOJA DE APLICATIVOS =====================
-// Os apps ficam na coleção "portfolio" com tipo: 'app' (cadastrados na aba Apps do painel).
-let APPS_CACHE = {};
-let WHATSAPP_LOJA = '';
-
-function precoApp(d) {
-  if (typeof d.preco === 'number' && d.preco > 0) return d.preco.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-  if (d.preco === 0) return 'Grátis';
-  return 'Consulte';
-}
-
-function metaApp(d) {
-  const partes = [];
-  if (d.versao) partes.push('Versão ' + d.versao);
-  if (d.apkTamanho) partes.push((d.apkTamanho / 1048576).toFixed(1).replace('.', ',') + ' MB');
-  partes.push('Android');
-  return partes.join(' · ');
-}
-
-function botoesApp(d) {
-  let html = '';
-  if (WHATSAPP_LOJA) {
-    const msg = 'Olá! Tenho interesse no aplicativo ' + (d.nome || '') + ' (' + precoApp(d) + ') que vi no site.';
-    const link = 'https://wa.me/' + WHATSAPP_LOJA + '?text=' + encodeURIComponent(msg);
-    html += `<a class="app-btn" href="${escapeHtml(link)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${d.preco === 0 ? 'Pedir pelo WhatsApp' : 'Comprar pelo WhatsApp'}</a>`;
+  function preco(a) {
+    var t = String(a.preco || '').trim();
+    if (!t) return 'Consulte';
+    return /^(0|0,00|gr[aá]tis)$/i.test(t) ? 'Grátis' : t;
   }
-  if (d.mostrarDownload && d.apkCaminho) {
-    const apk = d.apkCaminho + '?v=' + (d.apkAtualizadoEm || '');
-    html += `<a class="app-btn secundario" href="${escapeHtml(apk)}" download onclick="event.stopPropagation()">Baixar APK</a>`;
+  function metaApp(a) { var ex = a.extra || {}, p = []; if (ex.versao) p.push('Versão ' + ex.versao); p.push('Android'); return p.join(' · '); }
+  function botoesApp(a) {
+    var b = [];
+    if (whatsLoja) {
+      var msg = 'Olá! Tenho interesse no aplicativo ' + (a.titulo || '') + ' (' + preco(a) + ') que vi no site.';
+      b.push(el('a', { class: 'app-btn', href: 'https://wa.me/' + whatsLoja + '?text=' + encodeURIComponent(msg), target: '_blank', rel: 'noopener', text: preco(a) === 'Grátis' ? 'Pedir pelo WhatsApp' : 'Comprar pelo WhatsApp' }));
+    }
+    var dl = C.linkHttps(a.link);
+    if (dl) b.push(el('a', { class: 'app-btn secundario', href: dl, target: '_blank', rel: 'noopener', text: 'Baixar APK' }));
+    return b;
   }
-  return html;
-}
-
-function abrirApp(id) {
-  const d = APPS_CACHE[id];
-  if (!d) return;
-  document.getElementById('lightbox-titulo').textContent = d.nome || '';
-  document.getElementById('lightbox-meta').textContent = precoApp(d) + (d.precoDetalhe ? ' — ' + d.precoDetalhe : '') + '  ·  ' + metaApp(d);
-  document.getElementById('lightbox-descricao').textContent = d.descricao || '';
-  document.getElementById('lightbox-acoes').innerHTML = botoesApp(d);
-  const fotos = Array.isArray(d.fotos) ? d.fotos : [];
-  document.getElementById('lightbox-fotos').innerHTML = fotos.map(function(f) {
-    return '<img src="' + escapeHtml(f.url) + '" alt="' + escapeHtml(d.nome || '') + '" loading="lazy">';
-  }).join('');
-  document.getElementById('lightbox').style.display = 'flex';
-}
-
-Promise.all([
-  db.collection('portfolio').where('tipo', '==', 'app').get(),
-  db.collection('contato').limit(1).get()
-]).then(function(resultados) {
-  const contato = resultados[1];
-  if (!contato.empty) WHATSAPP_LOJA = String(contato.docs[0].data().whatsapp || '').replace(/\D/g, '');
-
-  const lista = [];
-  resultados[0].forEach(function(doc) {
-    const d = doc.data();
-    if (d.ativo === false) return;
-    APPS_CACHE[doc.id] = d;
-    lista.push(Object.assign({ _id: doc.id }, d));
-  });
-  if (!lista.length) return;
-  lista.sort(function(a, b) {
-    const oa = Number(a.ordem) || 0, ob = Number(b.ordem) || 0;
-    return oa !== ob ? oa - ob : String(a.nome || '').localeCompare(String(b.nome || ''));
-  });
-
-  const container = document.getElementById('apps-lista');
-  container.innerHTML = '';
-  lista.forEach(function(d) {
-    const iconeHtml = d.icone
-      ? `<img src="${escapeHtml(d.icone)}" alt="" class="app-icone" loading="lazy">`
-      : `<div class="app-icone app-icone-vazio">${escapeHtml((d.nome || '?').charAt(0).toUpperCase())}</div>`;
-    const card = document.createElement('div');
-    card.className = 'app-card';
-    card.setAttribute('role', 'button');
-    card.tabIndex = 0;
-    card.onclick = function() { abrirApp(d._id); };
-    card.innerHTML = `
-      <div class="app-card-topo">
-        ${iconeHtml}
-        <div>
-          <h3>${escapeHtml(d.nome || '')}</h3>
-          <span class="app-meta">${escapeHtml(metaApp(d))}</span>
-        </div>
-      </div>
-      <p class="app-desc">${escapeHtml(d.descricao || '')}</p>
-      <p class="app-preco">${escapeHtml(precoApp(d))}${d.precoDetalhe ? ` <small>${escapeHtml(d.precoDetalhe)}</small>` : ''}</p>
-      <div class="app-acoes">${botoesApp(d)}</div>
-      <span class="portfolio-card-count">Toque para ver detalhes${Array.isArray(d.fotos) && d.fotos.length ? ' e prints' : ''}</span>
-    `;
-    container.appendChild(card);
-  });
-  document.getElementById('aplicativos').style.display = 'block';
-  document.getElementById('nav-apps').style.display = '';
-}).catch(function(error) {
-  console.error('Erro ao carregar aplicativos:', error);
-});
-
-// Miniaturas leves nos cartoes do portfolio: tenta a versao "-m.jpg"; se nao existir ou falhar,
-// volta sozinho para a foto original (guardada em data-original).
-function urlMiniatura(url) {
-  const u = String(url || '');
-  return u.indexOf('/imagens/') !== -1 && /\.jpe?g$/i.test(u) ? u.replace(/\.(jpe?g)$/i, '-m.$1') : u;
-}
-document.addEventListener('error', function (e) {
-  const img = e.target;
-  if (img && img.tagName === 'IMG' && img.dataset && img.dataset.original && img.getAttribute('src') !== img.dataset.original) {
-    img.src = img.dataset.original;
+  function aplicarApps() {
+    var box = limpar($('apps-lista')), lista = itens('apps');
+    lista.forEach(function (a) {
+      var fotos = fotosDe('item-apps', a.id), icone = fotos[0], prints = fotos.slice(1);
+      var ex = a.extra || {};
+      var ic = icone ? el('img', { src: icone.url, alt: '', class: 'app-icone', loading: 'lazy' }) : el('div', { class: 'app-icone app-icone-vazio', text: String(a.titulo || '?').charAt(0).toUpperCase() });
+      var card = el('div', { class: 'app-card', role: 'button', tabindex: '0' }, [
+        el('div', { class: 'app-card-topo' }, [ic, el('div', {}, [el('h3', { text: a.titulo || '' }), el('span', { class: 'app-meta', text: metaApp(a) })])]),
+        el('p', { class: 'app-desc', text: a.texto || '' }),
+        el('p', { class: 'app-preco' }, [preco(a), ex.preco_detalhe ? el('small', { text: ' ' + ex.preco_detalhe }) : null]),
+        el('div', { class: 'app-acoes' }, botoesApp(a)),
+        el('span', { class: 'portfolio-card-count', text: 'Toque para ver detalhes' + (prints.length ? ' e prints' : '') })]);
+      function abrir() { abrirJanela(a.titulo, preco(a) + (ex.preco_detalhe ? ' — ' + ex.preco_detalhe : '') + '  ·  ' + metaApp(a), a.texto, botoesApp(a), prints, a.titulo); }
+      card.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('a')) return; abrir(); });
+      card.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); abrir(); } });
+      box.appendChild(card);
+    });
+    return lista.length;
   }
-}, true);
+
+  function aplicarEquipe() {
+    var box = limpar($('equipe-lista')), lista = itens('equipe');
+    lista.forEach(function (p) {
+      var ex = p.extra || {}, f = fotosDe('item-equipe', p.id)[0], tel = C.telefone(ex.whatsapp), em = C.emailValido(ex.email);
+      var foto = f ? el('img', { src: f.url, alt: p.titulo || '', class: 'team-photo' }) : el('div', { class: 'team-photo team-photo-placeholder', text: String(p.titulo || '?').charAt(0).toUpperCase() });
+      box.appendChild(el('article', { class: 'team-card' }, [foto, el('h3', { text: p.titulo || '' }), el('p', { class: 'team-cargo', text: p.subtitulo || '' }),
+        el('div', { class: 'team-links' }, [tel ? el('a', { href: 'https://wa.me/' + tel, target: '_blank', rel: 'noopener', text: 'WhatsApp' }) : null, em ? el('a', { href: 'mailto:' + em, text: 'E-mail' }) : null])]));
+    });
+    return lista.length;
+  }
+
+  function aplicarContato() {
+    var tel = C.telefone(texto('whatsapp')), em = C.emailValido(texto('email'));
+    whatsLoja = tel;
+    var btn = $('whatsapp-btn');
+    if (tel) { btn.href = 'https://wa.me/' + tel; btn.hidden = false; } else btn.hidden = true;
+    var info = $('contato-info');
+    if (!tel && !em) return;
+    limpar(info);
+    if (em) info.appendChild(el('a', { href: 'mailto:' + em, class: 'contact-link', text: em }));
+    if (tel) {
+      var disp = tel.length === 13 ? '(' + tel.slice(2, 4) + ') ' + tel.slice(4, 9) + '-' + tel.slice(9) : tel;
+      info.appendChild(el('a', { href: 'https://wa.me/' + tel, class: 'contact-link', target: '_blank', rel: 'noopener', text: 'WhatsApp: ' + disp }));
+    }
+  }
+
+  // Ordem e visibilidade das seções (definidas no painel). Contato nunca some. Apps e equipe só aparecem se tiverem itens.
+  function aplicarSecoes(vazias) {
+    var main = document.querySelector('main'), s = D.settings || {}, off = String(s.sections_off || '').split(',');
+    var secs = {}; main.querySelectorAll(':scope > [data-sec]').forEach(function (e) { secs[e.getAttribute('data-sec')] = e; });
+    var ord = String(s.sections_order || '').split(',').filter(function (x) { return secs[x]; });
+    ordemPadrao.forEach(function (x) { if (ord.indexOf(x) < 0) ord.push(x); });
+    ord.forEach(function (id) { main.appendChild(secs[id]); });
+    var nav = document.querySelector('.site-nav'), links = {};
+    nav.querySelectorAll('[data-nav]').forEach(function (a) { links[a.getAttribute('data-nav')] = a; });
+    ord.forEach(function (id) {
+      var oculta = (id !== 'contato' && off.indexOf(id) >= 0) || vazias.indexOf(id) >= 0;
+      secs[id].hidden = oculta; if (links[id]) { links[id].hidden = oculta; nav.appendChild(links[id]); }
+    });
+  }
+
+  function desenhar() {
+    porId = {};
+    aplicarTextos(); aplicarContato(); aplicarServicos(); aplicarPortfolio();
+    var vazias = [];
+    if (!aplicarApps()) vazias.push('aplicativos');
+    if (!aplicarEquipe()) vazias.push('equipe');
+    aplicarSecoes(vazias);
+  }
+
+  async function carregar() {
+    if (!sb) return;
+    try {
+      var r = await Promise.all([
+        sb.from('site_texts').select('key,value').eq('site', SITE),
+        sb.from('site_settings').select('sections_order,sections_off').eq('site', SITE).maybeSingle(),
+        sb.from('site_itens').select('id,colecao,titulo,subtitulo,texto,preco,link,extra,position').eq('site', SITE).eq('live', true).order('position'),
+        sb.from('site_fotos').select('id,grupo,ref,url,alt,position').eq('site', SITE).eq('live', true).order('position')
+      ]);
+      r.forEach(function (x) { if (x.error) throw x.error; });
+      D = { textos: r[0].data || [], settings: r[1].data || null, itens: r[2].data || [], fotos: r[3].data || [] };
+      guardar(D); desenhar();
+    } catch (e) { /* mantém a última cópia salva */ }
+  }
+
+  // ---------- formulário de contato ----------
+  function iniciarFormulario() {
+    var form = $('form-contato'); if (!form) return;
+    var ret = $('fc-retorno'), btn = $('fc-enviar'), enviando = false, espera = 0;
+    function dizer(txt, erro) { ret.textContent = txt; ret.className = 'fc-retorno ' + (erro ? 'erro' : 'ok'); }
+    form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      if (enviando) return;
+      if ($('fc-site').value) { dizer('Recebemos! Em breve a gente fala com você.'); return; }   // robô: finge que deu certo
+      var nome = $('fc-nome').value.trim(), contato = $('fc-contato').value.trim(), msg = $('fc-msg').value.trim();
+      var contatoOk = !!C.emailValido(contato) || (!!C.telefone(contato) && contato.length <= 30);
+      if (nome.length < 2) return dizer('Digite o seu nome.', true);
+      if (!contatoOk) return dizer('Digite um telefone com DDD ou um e-mail válido.', true);
+      if (msg.length > 2000) return dizer('A mensagem passou de 2000 caracteres.', true);
+      if (Date.now() < espera) return dizer('Sua mensagem já foi enviada. Aguarde um instante para enviar outra.', true);
+      if (!navigator.onLine || !sb) return dizer('Sem internet agora. Tente de novo ou fale pelo WhatsApp.', true);
+      enviando = true; btn.disabled = true; dizer('Enviando…');
+      try {
+        var r = await sb.from('site_leads').insert({ site: SITE, nome: nome, contato: contato, mensagem: msg, origem: 'site' });
+        if (r.error) throw r.error;
+        form.reset(); espera = Date.now() + 20000; dizer('Recebemos! Em breve a gente fala com você.');
+      } catch (err) {
+        dizer(/Muitos envios/i.test(String(err && err.message)) ? 'Muitos envios agora. Tente em alguns minutos ou fale pelo WhatsApp.' : 'Não foi possível enviar agora. Tente de novo ou fale pelo WhatsApp.', true);
+      } finally { enviando = false; btn.disabled = false; }
+    });
+  }
+
+  var guardado = ler();
+  if (guardado && guardado.itens) { D = guardado; desenhar(); }
+  iniciarFormulario();
+  carregar();
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { /* sem SW */ }); });
+  }
+})();

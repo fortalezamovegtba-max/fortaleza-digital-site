@@ -1,8 +1,8 @@
 // Service worker da Fortaleza Digital Security.
 // Estratégia: rede primeiro (o site sempre mostra a versão mais nova) e, sem internet, usa a cópia guardada.
-// Não guarda o painel administrativo, os APKs nem outros domínios (Firebase/Google).
-var VERSAO = "fd-v4";
-var BASICO = ["./", "index.html", "style.css", "tema-move.css", "logo.png", "script.js", "whatsapp.js", "firebase-config.js", "icon-192.png"];
+// Não guarda o painel administrativo, os APKs nem outros domínios (o banco de dados).
+var VERSAO = "fd-v6";
+var BASICO = ["./", "index.html", "style.css", "tema-move.css", "logo.png", "script.js", "whatsapp.js", "config.js", "supabase.js", "icon-192.png"];
 
 self.addEventListener("install", function (e) {
   e.waitUntil(caches.open(VERSAO).then(function (c) { return c.addAll(BASICO); }).then(function () { return self.skipWaiting(); }));
@@ -20,8 +20,8 @@ self.addEventListener("fetch", function (e) {
   var req = e.request;
   if (req.method !== "GET") return;
   var url = new URL(req.url);
-  if (url.origin !== self.location.origin) return;                       // Firebase e CDN passam direto
-  if (/\/admin(\.html|\.js|\.webmanifest)?$/.test(url.pathname)) return; // painel nunca é guardado
+  if (url.origin !== self.location.origin) return;                       // banco de dados e fotos passam direto
+  if (/\/(admin(\.html|\.js|\.webmanifest)?|painel\/.*)$/.test(url.pathname)) return; // painel nunca é guardado
   if (/\/apks\//.test(url.pathname)) return;                             // APKs são grandes: sempre da rede
   e.respondWith(
     caches.match(req).then(function (guardado) {
