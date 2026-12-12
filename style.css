@@ -632,10 +632,10 @@ a { color: inherit; text-decoration: none; }
 /* ---- ajustes do sistema novo (painel): nada de estilo dentro do HTML ---- */
 [hidden]{display:none!important}
 .brand-mark img{display:block;border-radius:50%}
-.form-contato{max-width:520px;margin:28px 0 0;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;text-align:left}
-.form-contato h3{margin:0 0 4px;font-size:1.0625rem}
+.form-contato{max-width:520px;margin:28px 0 0;background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:18px;text-align:left;color:var(--text)}
+.form-contato h3{margin:0 0 4px;font-size:1.0625rem;color:var(--text)}
 .form-contato p{margin:0 0 10px;color:var(--text-muted);font-size:.875rem}
-.form-contato label{display:block;font-weight:600;margin:12px 0 4px;font-size:.8125rem}
+.form-contato label{display:block;font-weight:600;margin:12px 0 4px;font-size:.8125rem;color:var(--text)}
 .form-contato input[type=text],.form-contato textarea{width:100%;font:inherit;color:var(--text);background:var(--bg);padding:12px;border:1px solid var(--border);border-radius:8px;min-height:46px}
 .form-contato input:focus,.form-contato textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
 .form-contato .cta{margin-top:14px;width:100%;border:0;cursor:pointer}
