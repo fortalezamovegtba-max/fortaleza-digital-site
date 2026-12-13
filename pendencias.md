@@ -271,3 +271,12 @@ Arquivos consultados: `painel/index.html`, `painel/config.js`, `painel/nucleo.js
 - O backup exportado pelo painel guarda metadados e URLs das fotos, não os bytes originais dos arquivos. A restauração não recupera uma imagem que tenha sido apagada do Storage. A interface deve ser entendida como backup do conteúdo/estrutura do site, não como backup completo do bucket.
 
 Nenhuma política, configuração de autenticação, cabeçalho HTTP ou objeto de Storage foi alterado. Nenhum teste de login, MFA, upload ou restauração foi executado nesta etapa.
+
+
+### Atualização do CI gratuito — PR separado (2026-12-13)
+
+- Foi criada a branch `ci/site-quality-checks-2026-12-13` e aberto o PR #13: https://github.com/fortalezamovegtba-max/fortaleza-digital-site/pull/13.
+- O workflow proposto executa `node --check` nos 14 arquivos JavaScript versionados e `git diff --check` nos PRs.
+- Usa runner padrão do GitHub Actions, permissão `contents: read`, nenhuma secret, nenhuma dependência do projeto e checkout oficial fixado em SHA.
+- O PR #13 permanece aberto e não mesclado. A consulta à API do GitHub ainda retornou zero execuções; portanto, o workflow **ainda não foi validado em runner**. Não marcar como teste aprovado até existir execução concluída.
+- A ausência de workflows na branch `main` continua verdadeira no momento da auditoria. O PR #13 propõe adicionar o primeiro workflow, sem alterar `main` ou produção.
