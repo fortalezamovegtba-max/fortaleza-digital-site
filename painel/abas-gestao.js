@@ -186,7 +186,11 @@
       cx.appendChild(h("p", { text: "Desligada. Ligando, além da senha o painel pede um código do aplicativo autenticador (Google Authenticator, Authy, Bitwarden…). O banco também passa a exigir esse código." }));
       var bOn = h("button", { type: "button", class: "btn forte", text: "Ligar a verificação em duas etapas" });
       bOn.addEventListener("click", PN.ocupado(bOn, async function () {
-        (fs.totp || []).filter(function (f) { return f.status !== "verified"; }).forEach(function (f) { sb.auth.mfa.unenroll({ factorId: f.id }); });
+        // Limpa fatores pendentes antes de criar outro; aguarda cada operação e trata falhas.
+        var pendentes = (fs.totp || []).filter(function (f) { return f.status !== "verified"; });
+        for (var i = 0; i < pendentes.length; i++) {
+          ok(await sb.auth.mfa.unenroll({ factorId: pendentes[i].id }));
+        }
         var e = ok(await sb.auth.mfa.enroll({ factorType: "totp", friendlyName: "Painel " + C.nome + " " + Date.now() }));
         PN.limpar(cx); cx.appendChild(h("h3", { text: "Verificação em duas etapas" }));
         cx.appendChild(h("p", { text: "1) No aplicativo autenticador, escolha “adicionar conta” e leia este QR code (ou digite a chave abaixo)." }));
