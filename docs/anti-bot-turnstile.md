@@ -32,6 +32,13 @@ Se a integração causar falha depois de ativada, primeiro restaurar a capacidad
 - O cabeçalho Origin restringe o uso pelo navegador, mas pode ser falsificado fora dele; a validação real depende do token confirmado pela Cloudflare.
 - O repositório ainda usa a chave pública antiga anon do Supabase. A migração para a chave publicável atual deve ser tratada como tarefa separada, coordenada nos sites e no painel, sem interromper o Fortaleza Move.
 
+## Tratamento das chaves
+
+- **Site Key (pública):** é um identificador do widget Turnstile e precisa ser entregue ao navegador. Por isso, ela pode aparecer em `config.js`, no HTML carregado ou nas ferramentas do navegador. Não é possível torná-la secreta por máscara, ofuscação ou mudança de arquivo. Sua exposição é esperada e não concede, por si só, acesso administrativo à Cloudflare.
+- **Secret Key (privada):** deve existir somente como segredo de ambiente `TURNSTILE_SECRET_KEY` da Edge Function no Supabase. O código lê o valor com `Deno.env.get()`; não o inclui na resposta HTTP, não o registra em logs e não o envia ao navegador. Nunca copiar esse valor para o repositório, issues, documentação ou mensagens.
+- **Chaves Supabase:** a chave `anon`/publicável também é pública por desenho e não deve ser confundida com a chave `service_role` ou uma chave secreta. A credencial de servidor é lida apenas no runtime da Edge Function.
+- A auditoria do PR verifica o conteúdo versionado e o código da função; ela não revela nem lê o valor armazenado nos segredos do Supabase. A confirmação do segredo deve ser feita no painel do Supabase, apenas conferindo que o nome `TURNSTILE_SECRET_KEY` está cadastrado, sem abrir ou copiar seu valor.
+
 ## Testes automatizados
 
 node --test tests/antibot/ — testes locais/simulados. Não afirmam que o widget real, a Cloudflare ou a gravação de produção foram testados.
