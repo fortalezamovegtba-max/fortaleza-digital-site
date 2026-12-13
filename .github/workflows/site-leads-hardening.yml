@@ -1,6 +1,7 @@
 name: Testes de segurança do formulário público
 
 on:
+  workflow_dispatch:
   push:
     branches:
       - security/site-leads-hardening-2026-12-13
