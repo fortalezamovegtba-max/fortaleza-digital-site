@@ -336,3 +336,53 @@ O painel examinado consulta os leads, atualiza somente `lida` e exclui conforme 
 - Rollback específico incluído em `security/proposals/site-leads-grants-rollback.sql`.
 
 A mudança permanece apenas como proposta. Não foram revogados privilégios no projeto de produção. A alteração exige teste de regressão do formulário e do painel antes de qualquer aplicação.
+
+
+### Atualização de auditoria somente leitura — ACLs, RLS e estado do CI (2026-12-13)
+
+**Estado do projeto:** Supabase xefeimjmvofeujcqlnuv, PostgreSQL 17.11, ACTIVE_HEALTHY. Nenhuma alteração de produção foi executada.
+
+**ACLs efetivas de funções (consulta has_function_privilege):**
+- anon pode executar public.crm_cofre_ping(), public.crm_snapshot_assumir(text,text) e public.crm_snapshot_gravar(text,text,text).
+- authenticated não pode executar essas três RPCs do cofre/CRM.
+- authenticated pode executar os helpers do painel site_2fa_ok, site_eh_dono, site_papel, site_pode_editar e site_pode_ver, usados pelas policies RLS.
+- anon não pode executar os helpers do painel nem site_restaurar.
+- cofre._confere(text) não é executável por anon nem authenticated.
+- As funções observadas usam search_path vazio. Não revogar RPCs do CRM sem validar o consumidor e o token no repositório correto.
+
+**Policies RLS:**
+- site_itens, site_fotos e site_posts permitem leitura pública apenas de registros publicados/ativos; escrita autenticada exige site_pode_editar(site).
+- site_perfis restringe leitura do próprio perfil ou por dono; criação/alteração/exclusão exige dono. Não foi observada policy que permita autoelevação direta.
+- site_leads permite INSERT para anon e authenticated com lida=false; leitura para autenticados com site_pode_ver(site); alteração exige site_pode_editar(site); exclusão exige dono.
+- storage.objects restringe INSERT/UPDATE/DELETE ao usuário autenticado com papel de editor/dono e pasta digital/ ou move/. SELECT autenticado exige papel de leitura.
+
+**Storage:**
+- Bucket site-fotos é público. Arquivos enviados devem ser considerados acessíveis publicamente por URL; não armazenar documentos, backups privados ou dados pessoais nele.
+- A leitura pública de imagens é compatível com o uso do site, desde que o conteúdo seja destinado à publicação.
+- Confirmar em próximo ciclo MIME types, limite de 5 MiB e inventário de objetos.
+
+**Achado técnico de atenção — cofre/CRM:**
+- As RPCs do cofre são SECURITY DEFINER, acessíveis por anon, e validam token no banco por hash SHA-256; a função de ping apenas retorna ok.
+- A verificação do token inclui atraso de 0,5 s quando falha, mas não foi confirmada limitação robusta de tentativas por origem/credencial. Avaliar risco de força bruta/abuso e rate limit no consumidor/infra.
+- Não foram lidos tokens, hashes, chaves, payloads ou dados de snapshot. Não foram chamadas RPCs.
+
+**CI no GitHub:**
+- PR #13 contém .github/workflows/site-quality.yml; PR #14 contém .github/workflows/site-leads-hardening.yml.
+- Ambos foram lidos nas respectivas branches. A API retornou zero execuções para os commits consultados, tanto para push quanto pull_request.
+- O endpoint individual do workflow na branch PR #14 retornou 404; não foi possível concluir se Actions está desativado, se a workflow não foi registrada ou se há restrição de evento/configuração.
+- Não existe ferramenta de conector disponível nesta sessão para habilitar Actions nas configurações do repositório. Não afirmar que foi habilitado.
+- PR #13 e PR #14 permanecem Draft e abertos, sem merge.
+
+**Correção de teste no PR #14:**
+- Commit da8b06583318534cd93db503b95fe24de6d52bc0 removeu a verificação incorreta de INSERT no nível de tabela para anon; o teste agora valida INSERT somente nas cinco colunas permitidas.
+- Leitura posterior confirmou a alteração no arquivo. Isso comprova gravação/read-back, não execução funcional dos testes PostgreSQL.
+- bash -n tests/shell/test-site-leads-concurrency.sh havia passado anteriormente; testes SQL e concorrência continuam pendentes.
+
+**Próximos passos sem custo adicional:**
+1. Diagnosticar configuração do GitHub Actions e obter execução real dos workflows sem mudar visibilidade nem expor segredos.
+2. Executar PostgreSQL 17 descartável localmente se houver Docker/Podman disponível; caso contrário, manter CI como bloqueio explícito.
+3. Continuar auditoria read-only de headers HTTP, Auth/MFA, Storage e dependências.
+4. Localizar consumidores e validar rate limit/entropia/rotação do token do cofre antes de propor qualquer mudança.
+5. Preservar PRs abertos; não mesclar, migrar ou publicar sem autorização específica.
+
+**Limites:** todas as consultas Supabase desta atualização foram SELECT/read-only. Nenhum dado foi inserido ou alterado, nenhum segredo foi lido, nenhum recurso pago foi criado e nenhum deploy/merge foi realizado.
