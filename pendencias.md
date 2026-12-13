@@ -308,3 +308,10 @@ Nenhuma política, configuração de autenticação, cabeçalho HTTP ou objeto d
 - Nenhuma branch Supabase foi criada; nenhum serviço ou recurso pago foi ativado.
 - PR #14 está aberto e não mesclado. PR #12 e PR #13 continuam independentes e abertos.
 - A proposta não deve ser considerada validada nem implantada até os testes de integração e concorrência passarem.
+
+
+### Estado de revisão dos PRs — 2026-12-13
+- PR #13 (CI básico) e PR #14 (hardening do formulário) foram convertidos para **Draft** porque ainda não há execução de GitHub Actions registrada.
+- A API do GitHub retornou zero execuções para a branch do PR #14. Portanto, não declarar os testes PostgreSQL/concorrência como aprovados.
+- O teste local de sintaxe Bash passou; a execução real do SQL continua pendente de PostgreSQL 17 descartável.
+- Manter os PRs em Draft até concluir testes e revisão técnica. Nenhum merge ou deploy foi autorizado/executado.
