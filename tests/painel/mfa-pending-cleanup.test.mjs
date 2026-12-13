@@ -69,7 +69,7 @@ async function executar({ fatores = [], falharRemocao = false } = {}) {
     refreshSession: async () => {},
     signOut: async () => {},
   };
-  const sb = { auth, from() { throw new Error('consulta inesperada no teste'); } };
+  const sb = { auth, from() { throw new Error('consulta inesperada no teste'); } };\n  PN.sb = sb;
   const context = {
     window: { PN, location: { reload() {} } },
     Date, Promise, String, Object, Array, RegExp, Error, Math,
@@ -96,7 +96,7 @@ test('MFA: remove fatores pendentes em sequência antes de cadastrar o novo', as
 
 test('MFA: se uma remoção falhar, não cadastra outro fator', async () => {
   const r = await executar({ fatores: [{ id: 'pendente-1', status: 'unverified' }], falharRemocao: true });
-  assert.deepEqual(r.ordem, ['remover:pendente-1']);
+  assert.deepEqual(r.ordem, ['remover:pendente-1']);\n  assert.match(String(r.erro && r.erro.message), /falha simulada/);
 });
 
 test('MFA: sem fatores pendentes, cadastra diretamente', async () => {
