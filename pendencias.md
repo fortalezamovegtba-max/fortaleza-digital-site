@@ -245,3 +245,29 @@ Consultas SQL somente leitura adicionais em `xefeimjmvofeujcqlnuv` confirmaram:
 5. Preparar migração versionada e rollback; não aplicar em produção enquanto não houver validação segura.
 
 Não foi feito teste de escrita, não foi inserido lead artificial e nenhuma permissão foi alterada.
+
+
+### Revisão complementar do painel e do Storage — 2026-12-13
+
+Arquivos consultados: `painel/index.html`, `painel/config.js`, `painel/nucleo.js`, `painel/abas-conteudo.js`, `painel/abas-gestao.js` e `painel/sw.js`. Consultas SQL somente leitura no projeto do site.
+
+**Pontos positivos confirmados:**
+
+- O painel usa a chave publicável/anon do Supabase; não foi encontrada chave `service_role` no arquivo de configuração examinado.
+- A CSP declarada no HTML do painel é restritiva (`default-src 'none'`, scripts e estilos apenas da mesma origem, conexões/imagens limitadas ao Supabase e bloqueio de objetos/frames). O painel não usa scripts inline no HTML examinado.
+- Nos arquivos JavaScript do painel examinados, a montagem da interface usa criação de elementos e `textContent`; não foi encontrado uso de `innerHTML` nesses arquivos.
+- O service worker do painel armazena somente o shell estático (HTML, CSS e JS). As chamadas ao Supabase usam outro domínio e não são colocadas no cache local pelo código examinado.
+- A tabela `site_perfis` tem RLS. Usuário pode ler o próprio perfil; somente dono pode ler perfis do site, criar, alterar ou excluir perfis. Não foi observada policy de autoelevação.
+- Todas as tabelas `site_*` consultadas têm RLS ativado.
+- A função `site_restaurar(text,jsonb)` é SECURITY INVOKER, não executável por `anon`, e exige papel de dono. Valida site, versão e formato do backup, limita cada lista a 5.000 itens e executa a restauração em uma transação.
+
+**Itens que ainda exigem decisão/teste:**
+
+- MFA é opcional para contas sem fator verificado: `site_2fa_ok()` libera o acesso quando o usuário não tem fator MFA verificado. A tela de login só solicita TOTP quando o Supabase informa que a sessão precisa subir para `aal2`. Definir obrigatoriedade de MFA para dono/administradores e um procedimento de recuperação antes de alterar essa regra.
+- O bloqueio após cinco falhas de login por 60 segundos está implementado em JavaScript no navegador; pode ser reiniciado ao recarregar a página e não substitui limitação server-side do Supabase Auth. Confirmar os limites de autenticação do projeto e testar sem tentar senhas de contas reais.
+- O encerramento após 30 minutos sem atividade também é controlado pelo temporizador do navegador. Não deve ser tratado como expiração server-side da sessão; revisar a configuração de expiração/refresh de sessão do Supabase.
+- A CSP do painel está em meta tag. Isso não substitui cabeçalhos HTTP de segurança e não permite aplicar alguns diretivos, como `frame-ancestors`. Os cabeçalhos reais do domínio ainda precisam ser verificados por resposta HTTP.
+- O bucket `site-fotos` é público, com limite de 5 MiB e MIME permitido JPEG/PNG/WebP. Políticas de escrita/alteração/exclusão exigem usuário autenticado com papel de editor/dono e pasta `digital/` ou `move/`. A leitura pública é compatível com imagens publicadas no site, mas qualquer objeto enviado ao bucket deve ser considerado publicamente acessível; não guardar documentos ou imagens privadas nele.
+- O backup exportado pelo painel guarda metadados e URLs das fotos, não os bytes originais dos arquivos. A restauração não recupera uma imagem que tenha sido apagada do Storage. A interface deve ser entendida como backup do conteúdo/estrutura do site, não como backup completo do bucket.
+
+Nenhuma política, configuração de autenticação, cabeçalho HTTP ou objeto de Storage foi alterado. Nenhum teste de login, MFA, upload ou restauração foi executado nesta etapa.
