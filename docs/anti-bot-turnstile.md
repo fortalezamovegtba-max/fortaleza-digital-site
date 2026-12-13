@@ -37,7 +37,7 @@ Se a integração causar falha depois de ativada, primeiro restaurar a capacidad
 
 O workflow `.github/workflows/secret-scan.yml` executa o Gitleaks em pull requests para `main`, em pushes para `main` e branches `security/**` / `feat/**`, e manualmente.
 
-- O checkout usa `fetch-depth: 0` e o Gitleaks recebe `GITLEAKS_LOG_OPTS=--all`, para examinar o historico Git alcançavel, além dos arquivos atuais.
+- O checkout usa `fetch-depth: 0`, baixando o historico completo da branch, e o Gitleaks verifica os arquivos e o historico Git disponivel no clone.
 - O workflow tem permissao somente de leitura para o conteudo do repositorio e desativa comentarios automaticos.
 - Um alerta deve ser investigado; nao se deve copiar o valor encontrado para issues, comentarios ou logs.
 - Se um segredo verdadeiro for encontrado, remover o valor do codigo atual nao basta: deve-se revogar/rotacionar a credencial e avaliar a limpeza do historico Git. A limpeza de historico exige planejamento porque altera hashes e pode afetar colaboradores.
