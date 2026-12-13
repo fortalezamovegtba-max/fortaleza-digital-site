@@ -97,7 +97,8 @@ test('MFA: remove fatores pendentes em sequência antes de cadastrar o novo', as
 
 test('MFA: se uma remoção falhar, não cadastra outro fator', async () => {
   const r = await executar({ fatores: [{ id: 'pendente-1', status: 'unverified' }], falharRemocao: true });
-  assert.deepEqual(r.ordem, ['remover:pendente-1']);\n  assert.match(String(r.erro && r.erro.message), /falha simulada/);
+  assert.deepEqual(r.ordem, ['remover:pendente-1']);
+  assert.match(String(r.erro && r.erro.message), /falha simulada/);
 });
 
 test('MFA: sem fatores pendentes, cadastra diretamente', async () => {
