@@ -280,3 +280,31 @@ Nenhuma política, configuração de autenticação, cabeçalho HTTP ou objeto d
 - Usa runner padrão do GitHub Actions, permissão `contents: read`, nenhuma secret, nenhuma dependência do projeto e checkout oficial fixado em SHA.
 - O PR #13 permanece aberto e não mesclado. A consulta à API do GitHub ainda retornou zero execuções; portanto, o workflow **ainda não foi validado em runner**. Não marcar como teste aprovado até existir execução concluída.
 - A ausência de workflows na branch `main` continua verdadeira no momento da auditoria. O PR #13 propõe adicionar o primeiro workflow, sem alterar `main` ou produção.
+
+
+## Atualização — endurecimento do formulário público (2026-12-13)
+
+### PR #14 — proposta técnica e testes
+- Branch: `security/site-leads-hardening-2026-12-13`.
+- PR #14: https://github.com/fortalezamovegtba-max/fortaleza-digital-site/pull/14 (aberto, não mesclado).
+- A proposta substitui `criado_em` pelo horário do servidor e serializa o limitador por site com advisory transaction lock.
+- Mantém os limites funcionais existentes: 20 envios por 10 minutos e 200 por 24 horas por site.
+- Usa o índice existente `site_leads_lista (site, criado_em DESC)`; não propõe índice duplicado.
+- Inclui rollback da função observada, fixture isolada PostgreSQL 17, testes de timestamp, limites, isolamento entre sites, timestamps futuros legados e 25 requisições concorrentes.
+- O workflow proposto usa runner padrão do GitHub Actions, PostgreSQL 17 descartável, checkout oficial fixado por SHA e permissão `contents: read`. Não usa secrets, serviços pagos ou acesso ao Supabase de produção.
+
+### Validação real executada e pendente
+- [x] `bash -n tests/shell/test-site-leads-concurrency.sh` validado localmente.
+- [x] Diff do PR #14 revisado: seis arquivos novos, sem alterações no frontend ou no banco.
+- [ ] Testes SQL em PostgreSQL 17: pendentes; o runner ainda não apresentou execução e o ambiente local não possui PostgreSQL/psql.
+- [ ] Teste concorrente real: pendente da execução em PostgreSQL 17.
+- [ ] Formalizar a migração com Supabase CLI em ambiente local gratuito, usando `supabase migration new`; o SQL atual está em `security/proposals/` e não deve ser aplicado diretamente.
+- [ ] Após testes, revisar grants de `site_leads` em mudança separada, preservando o INSERT público e o acesso do painel autenticado.
+
+### Limites e segurança
+- Nenhum SQL foi executado no projeto `xefeimjmvofeujcqlnuv`.
+- Nenhum dado foi inserido, alterado ou removido em produção.
+- Nenhum grant, policy, trigger, função, configuração de Auth ou Storage foi alterado.
+- Nenhuma branch Supabase foi criada; nenhum serviço ou recurso pago foi ativado.
+- PR #14 está aberto e não mesclado. PR #12 e PR #13 continuam independentes e abertos.
+- A proposta não deve ser considerada validada nem implantada até os testes de integração e concorrência passarem.
