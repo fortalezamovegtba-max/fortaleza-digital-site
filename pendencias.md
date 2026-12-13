@@ -157,3 +157,68 @@ Consulta adicional de privilégios efetivos confirmou:
 ## Rollback
 
 Esta rodada não alterou banco, frontend publicado, DNS ou configurações de autenticação. Para desfazer somente a documentação, fechar o PR sem merge e excluir a branch após aprovação do responsável. Para futuras migrações, registrar aqui o procedimento específico de rollback antes de executar qualquer mudança em ambiente compartilhado.
+
+
+## Complemento da auditoria — separação Site/CRM e validação do cofre (2026-12-13)
+
+### Correção de contexto e custo — prevalece sobre anotações anteriores
+
+- A decisão atual é **não criar branch paga do Supabase, não contratar serviço e não ativar recurso que possa gerar cobrança**. A anotação anterior sobre criar ambiente de desenvolvimento "após cotação" fica superada por esta decisão.
+- Não existe branch de desenvolvimento Supabase nos projetos consultados: nem no projeto do site nem no projeto ativo do CRM.
+- Nenhuma branch ou recurso pago foi criado nesta rodada.
+
+### Mapa confirmado dos projetos
+
+- **Site Fortaleza Digital Security:** repositório ativo `fortalezamovegtba-max/fortaleza-digital-site`; Supabase `xefeimjmvofeujcqlnuv`.
+- **CRM Fortaleza Move:** repositório privado `dasilvagonchoroskie-cpu/CRM-Fortaleza-move-`; Supabase ativo documentado no próprio repositório como `jjrcfoxhzpaguskeywkf` (`crm-fortaleza-move`).
+- O arquivo `CLAUDE.md` do CRM registra que o cofre foi transferido do projeto antigo `xefeimjmvofeujcqlnuv` para `jjrcfoxhzpaguskeywkf` em 09/11/2026. O mesmo documento registra que retratos antigos permanecem cifrados no cofre anterior e não podem ser recuperados sem a chave antiga. **Não apontar o CRM de volta para o projeto do site e não apagar os dados/funções antigas.**
+- O workflow `.github/workflows/crm-cofre-ativo.yml` do CRM chama `crm_cofre_ping` no projeto `jjrcfoxhzpaguskeywkf`. O código `src/persist.js` implementa o cliente RPC de snapshots. O valor efetivo de `SNAPSHOT_URL`/segredos não foi lido nem deve ser exposto; a documentação do CRM identifica o projeto atual.
+- O repositório `dasilvagonchoroskie-cpu/fortaleza-crm` é outro produto (CRM de WhatsApp/IA com Firebase), não deve ser confundido com o CRM administrativo Fortaleza Move.
+
+### Comparação limitada entre as cópias do site
+
+Arquivos centrais comparados por leitura nas duas contas:
+
+- A cópia privada antiga usa Firebase/Firestore (`firebase-config.js`, SDK Firebase no `index.html` e leitura de coleções no `script.js`).
+- O repositório ativo usa Supabase (`supabase.js`, `config.js`, tabelas `site_*`) e possui `CNAME` com o domínio oficial.
+- A cópia antiga não contém `CNAME`, `config.js`, `supabase.js` nem `README.md`; o repositório ativo não contém `firebase-config.js` nem o antigo `admin.js`.
+- Isso confirma arquiteturas distintas/uma migração de Firebase para Supabase nos arquivos examinados. Não copiar arquivos da cópia antiga para o repositório ativo sem comparar histórico, dependências e dados. Esta foi uma comparação de arquivos selecionados, não uma auditoria integral de todos os commits.
+
+### Cofre do CRM — achados confirmados no projeto correto
+
+- `src/persist.js` cifra os retratos no próprio servidor com AES-256-GCM; a chave `SNAPSHOT_KEY` é variável de ambiente separada do token de acesso. O cofre recebe o texto cifrado, não o banco em claro.
+- A inicialização é fail-closed: se o cofre configurado não responder, o CRM não sobe vazio; o código também evita que um processo antigo continue gravando depois que outro assume o cofre.
+- `supabase/cofre.sql` e as definições SQL consultadas no projeto ativo confirmam três RPCs SECURITY DEFINER em `public`: `crm_cofre_ping`, `crm_snapshot_assumir` e `crm_snapshot_gravar`. As duas funções de snapshot validam o token por hash em `cofre.acesso`; a função interna `cofre._confere` não é executável por `anon` nem `authenticated`.
+- No projeto ativo do CRM, `anon` consegue executar as três RPCs, enquanto `authenticated` não. Isso é intencional no desenho atual: o CRM usa a chave publicável mais um `SNAPSHOT_TOKEN` secreto do servidor. O alerta do advisor sobre SECURITY DEFINER é real e merece revisão, mas **não revogar EXECUTE agora**: isso interromperia o backup/restauração do CRM. O controle do token, sua entropia/rotação e tentativas precisam ser validados separadamente.
+- As tabelas do schema `cofre` têm RLS ativado e não concedem USAGE do schema nem acesso direto de leitura/escrita a `anon`/ `authenticated`. O advisor "RLS sem policy" é informativo para essas tabelas privadas no estado observado; não criar policies públicas.
+- Consulta somente leitura do cofre ativo observou 1 hash de token configurado, 1 linha de snapshot, versão 23634, snapshot com cerca de 4,4 MB e 57 registros de histórico. Nenhum conteúdo cifrado, token ou chave foi lido.
+- O projeto antigo do site `xefeimjmvofeujcqlnuv` ainda contém funções com os mesmos nomes, mas definições diferentes/legadas. Não confundir essas funções com a versão ativa do CRM nem modificá-las sem plano próprio.
+
+### CI e validação do GitHub
+
+- O repositório do site não possui diretório `.github/workflows` na branch principal consultada; a consulta de execuções para o commit do PR #12 retornou zero workflows. Portanto, o PR #12 não tem CI automatizado associado neste momento.
+- O CRM Fortaleza Move possui workflows próprios, incluindo `apk-android.yml` e `crm-cofre-ativo.yml`. Não copiar esses workflows para o site sem adaptar e testar o escopo.
+- A comparação do repositório antigo do site foi realizada em arquivos selecionados; o acesso de leitura está confirmado. A investigação de histórico completo ainda não foi executada.
+
+### Estado atualizado desta rodada
+
+- [x] Confirmar que PR #12 continua aberto e não mesclado.
+- [x] Confirmar que a branch de auditoria e o arquivo `pendencias.md` existem.
+- [x] Validar o mapa separado dos projetos Supabase do site e do CRM.
+- [x] Localizar o repositório correto do CRM Fortaleza Move e seu consumidor das RPCs.
+- [x] Inspecionar o SQL versionado do cofre e comparar com as funções implantadas nos dois projetos.
+- [x] Confirmar por SQL somente leitura que as tabelas privadas `cofre` não são acessíveis diretamente por `anon`/ `authenticated`.
+- [x] Comparar arquivos centrais selecionados da cópia antiga e do repositório ativo do site.
+- [x] Confirmar ausência de workflows/CI no repositório do site e zero execuções para o commit do PR #12.
+- [ ] Revisar a geração, armazenamento, rotação e entropia do `SNAPSHOT_TOKEN` sem ler o valor secreto.
+- [ ] Verificar consumidores e histórico completo antes de propor qualquer alteração nas RPCs do cofre.
+- [ ] Preparar testes locais gratuitos para as correções do formulário e privilégios do site.
+- [ ] Criar workflows gratuitos de CI para o site em branch/PR separado, após definir testes estáticos adequados.
+- [ ] Não mesclar PR nem publicar sem autorização expressa.
+
+### Limites desta validação
+
+- Todas as consultas Supabase desta etapa foram somente leitura.
+- Não foram executadas chamadas RPC de escrita, restaurações, alterações de grants, migrações, deploys ou testes com dados reais.
+- Não foram lidos valores de `SNAPSHOT_TOKEN`, `SNAPSHOT_KEY`, chaves de serviço ou conteúdo de snapshots.
+- O snapshot observado demonstra que há estado e histórico armazenados; não comprova que a restauração foi testada recentemente nem que todo o processo de recuperação funciona ponta a ponta.
