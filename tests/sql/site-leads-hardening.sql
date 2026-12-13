@@ -105,3 +105,55 @@ END;
 $test$;
 
 SELECT 'PASS: timestamp do servidor, limites 10 min/24 h e isolamento por site' AS resultado;
+
+
+-- Least privilege: validar grants do formulário público e do painel.
+DO $test$
+BEGIN
+  IF NOT has_table_privilege('anon', 'public.site_leads', 'INSERT') THEN
+    RAISE EXCEPTION 'FAIL: anon perdeu INSERT necessário ao formulário';
+  END IF;
+  IF has_table_privilege('anon', 'public.site_leads', 'SELECT')
+     OR has_table_privilege('anon', 'public.site_leads', 'REFERENCES')
+     OR has_table_privilege('anon', 'public.site_leads', 'TRIGGER')
+     OR has_table_privilege('anon', 'public.site_leads', 'MAINTAIN') THEN
+    RAISE EXCEPTION 'FAIL: anon ainda possui privilégio desnecessário';
+  END IF;
+  IF NOT has_column_privilege('anon', 'public.site_leads', 'site', 'INSERT')
+     OR NOT has_column_privilege('anon', 'public.site_leads', 'nome', 'INSERT')
+     OR NOT has_column_privilege('anon', 'public.site_leads', 'contato', 'INSERT')
+     OR NOT has_column_privilege('anon', 'public.site_leads', 'mensagem', 'INSERT')
+     OR NOT has_column_privilege('anon', 'public.site_leads', 'origem', 'INSERT') THEN
+    RAISE EXCEPTION 'FAIL: anon não possui todos os INSERTs necessários';
+  END IF;
+  IF has_column_privilege('anon', 'public.site_leads', 'criado_em', 'INSERT')
+     OR has_column_privilege('anon', 'public.site_leads', 'lida', 'INSERT')
+     OR has_column_privilege('anon', 'public.site_leads', 'id', 'INSERT') THEN
+    RAISE EXCEPTION 'FAIL: anon ainda pode definir colunas controladas pelo servidor';
+  END IF;
+
+  IF NOT has_table_privilege('authenticated', 'public.site_leads', 'SELECT')
+     OR NOT has_table_privilege('authenticated', 'public.site_leads', 'DELETE') THEN
+    RAISE EXCEPTION 'FAIL: painel perdeu SELECT ou DELETE necessário';
+  END IF;
+  IF has_table_privilege('authenticated', 'public.site_leads', 'INSERT')
+     OR has_table_privilege('authenticated', 'public.site_leads', 'UPDATE')
+     OR has_table_privilege('authenticated', 'public.site_leads', 'TRUNCATE')
+     OR has_table_privilege('authenticated', 'public.site_leads', 'REFERENCES')
+     OR has_table_privilege('authenticated', 'public.site_leads', 'TRIGGER')
+     OR has_table_privilege('authenticated', 'public.site_leads', 'MAINTAIN') THEN
+    RAISE EXCEPTION 'FAIL: authenticated ainda possui privilégio amplo desnecessário';
+  END IF;
+  IF NOT has_column_privilege('authenticated', 'public.site_leads', 'lida', 'UPDATE')
+     OR has_column_privilege('authenticated', 'public.site_leads', 'criado_em', 'UPDATE')
+     OR has_column_privilege('authenticated', 'public.site_leads', 'site', 'UPDATE') THEN
+    RAISE EXCEPTION 'FAIL: painel não está limitado à coluna lida';
+  END IF;
+
+  IF NOT (SELECT relrowsecurity FROM pg_class WHERE oid='public.site_leads'::regclass) THEN
+    RAISE EXCEPTION 'FAIL: RLS foi desabilitado';
+  END IF;
+END;
+$test$;
+
+SELECT 'PASS: grants mínimos anon/authenticated e RLS ativo' AS resultado;
