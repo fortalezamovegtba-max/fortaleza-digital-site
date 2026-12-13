@@ -33,12 +33,12 @@ function site({ chave = '', token = 'tk', resposta = { status: 200, corpo: { ok:
   return { enviar: () => enviarForm({ preventDefault() {} }), ret: () => get('fc-retorno').textContent, get, diretos, envios, resets: () => resets };
 }
 
-test('sem chave configurada o formulário funciona como antes', async () => {
+test('sem chave configurada o formulário falha fechado e não grava diretamente', async () => {
   const s = site();
   await s.enviar();
-  assert.equal(s.diretos.length, 1);
+  assert.equal(s.diretos.length, 0);
   assert.equal(s.envios.length, 0);
-  assert.match(s.ret(), /Recebemos/);
+  assert.match(s.ret(), /indisponível/);
 });
 
 test('com chave: envia só pela função, com token, e pede token novo', async () => {
