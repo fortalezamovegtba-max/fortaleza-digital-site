@@ -1,0 +1,3 @@
+# Formulário público: quem autoriza é o Turnstile dentro da função, não um JWT.
+[functions.contato-publico]
+verify_jwt = false
