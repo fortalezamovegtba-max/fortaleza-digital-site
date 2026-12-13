@@ -315,3 +315,24 @@ Nenhuma política, configuração de autenticação, cabeçalho HTTP ou objeto d
 - A API do GitHub retornou zero execuções para a branch do PR #14. Portanto, não declarar os testes PostgreSQL/concorrência como aprovados.
 - O teste local de sintaxe Bash passou; a execução real do SQL continua pendente de PostgreSQL 17 descartável.
 - Manter os PRs em Draft até concluir testes e revisão técnica. Nenhum merge ou deploy foi autorizado/executado.
+
+
+### Complemento de ACLs de `site_leads` — privilégios excessivos confirmados
+
+Consulta direta à ACL de `public.site_leads` confirmou:
+- `anon`: INSERT, SELECT, REFERENCES, TRIGGER e MAINTAIN.
+- `authenticated`: DELETE, INSERT, MAINTAIN, REFERENCES, SELECT, TRIGGER, TRUNCATE e UPDATE.
+- `service_role` e proprietário `postgres`: privilégios administrativos esperados.
+- Nenhuma ACL específica por coluna está configurada.
+- Não foi encontrada concessão direta a PUBLIC na ACL da tabela.
+
+O painel examinado consulta os leads, atualiza somente `lida` e exclui conforme a policy RLS de dono. O formulário público insere `site`, `nome`, `contato`, `mensagem` e `origem`; não precisa definir `id`, `criado_em` ou `lida`.
+
+**Proposta incluída no PR #14:**
+- `anon`: somente INSERT nas cinco colunas usadas pelo formulário.
+- `authenticated`: SELECT e DELETE sob as policies RLS existentes; UPDATE somente em `lida`.
+- Remover privilégios não necessários, inclusive MAINTAIN, TRIGGER, REFERENCES e TRUNCATE.
+- Preservar `service_role`, proprietário e policies RLS.
+- Rollback específico incluído em `security/proposals/site-leads-grants-rollback.sql`.
+
+A mudança permanece apenas como proposta. Não foram revogados privilégios no projeto de produção. A alteração exige teste de regressão do formulário e do painel antes de qualquer aplicação.
