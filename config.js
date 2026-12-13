@@ -3,6 +3,9 @@ window.FD_CONFIG = {
   SUPABASE_URL: "https://xefeimjmvofeujcqlnuv.supabase.co",
   SUPABASE_ANON_KEY: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhlZmVpbWptdm9mZXVqY3FsbnV2Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTM5MTc3MjEsImV4cCI6MjEwOTQ5MzcyMX0.tUG3lRZ2QpOUTvnNl7zN-qbRCjlpv-y0VBz-uK1fEvA",
   BUCKET: "site-fotos",
+  // Anti-robô: chave PÚBLICA (site key) do Turnstile. Vazia = formulário como antes.
+  // A chave SECRETA nunca vem aqui: fica só nos segredos da Edge Function.
+  TURNSTILE_SITE_KEY: "",
   // Foto só vale se estiver na pasta deste site (digital/) no depósito de fotos.
   fotoOficial: function (url) {
     var base = this.SUPABASE_URL + "/storage/v1/object/public/" + this.BUCKET + "/digital/";
