@@ -119,6 +119,16 @@ As duas funções de snapshot chamam `cofre._confere(p_token)`; a função compa
 - Verificar logs sem expor tokens, mensagens de contato ou dados pessoais.
 - Rever backups, retenção, restauração e acesso ao histórico.
 
+### Complemento de grants e schema — 2026-12-13
+
+Consulta adicional de privilégios efetivos confirmou:
+
+- O schema `cofre` não concede `USAGE` a `anon` nem `authenticated`.
+- As tabelas `cofre.acesso`, `cofre.historico` e `cofre.snapshot` não concedem SELECT/INSERT/UPDATE/DELETE a esses papéis.
+- Portanto, o alerta RLS sem policy nas tabelas `cofre` é informativo neste estado observado; não criar policies públicas. Manter schema e tabelas inacessíveis diretamente.
+- `anon` possui privilégio SQL de SELECT na tabela `public.site_leads`, mas não existe policy RLS de SELECT para `anon`; a leitura continua bloqueada por RLS. Mesmo assim, avaliar revogar o SELECT SQL desnecessário como defesa em profundidade, preservando INSERT do formulário.
+- `anon` possui INSERT na tabela `site_leads`, o que permite que o cliente tente definir qualquer coluna permitida pelo grant de tabela, inclusive `criado_em`; confirmar e corrigir isso por grants de coluna ou validação server-side.
+
 ## Estado da rodada
 
 - [x] Instalações GitHub da conta nova e antiga confirmadas.
