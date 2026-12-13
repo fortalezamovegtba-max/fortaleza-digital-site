@@ -1,0 +1,56 @@
+name: Verificacoes basicas do site
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - main
+      - 'ci/**'
+      - 'security/**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  javascript-syntax:
+    name: Sintaxe JavaScript
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+
+      - name: Verificar sintaxe de todos os arquivos JavaScript
+        shell: bash
+        run: |
+          set -euo pipefail
+          total=0
+          while IFS= read -r -d '' file; do
+            node --check "$file"
+            printf 'OK: %s\n' "$file"
+            total=$((total + 1))
+          done < <(git ls-files -z '*.js')
+
+          if [ "$total" -eq 0 ]; then
+            echo "Nenhum arquivo JavaScript foi encontrado."
+            exit 1
+          fi
+          echo "Arquivos verificados: $total"
+
+      - name: Verificar espacos e conflitos no diff
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          git diff --check "$BASE_SHA...$HEAD_SHA"
