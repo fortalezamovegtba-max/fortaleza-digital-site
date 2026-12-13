@@ -26,16 +26,31 @@
       if (!lista.length) grade.appendChild(h("p", { class: "vazio", text: "Nenhuma foto ainda." }));
       lista.forEach(function (f, i) {
         var alt = h("input", { type: "text", maxlength: "200", value: f.alt || "", placeholder: "Descreva a foto (ajuda quem usa leitor de tela)", "aria-label": "Descrição da foto " + (i + 1), disabled: somenteLeitura() });
-        alt.addEventListener("change", function () {
-          sb.from("site_fotos").update({ alt: alt.value.trim().slice(0, 200) }).eq("id", f.id).then(function (r) { if (r.error) PN.toast(PN.erroTxt(r.error), "erro"); else { f.alt = alt.value.trim(); PN.toast("Descrição salva."); } });
+        var msgAlt = h("div", { class: "aviso" });
+        var salvarAlt = h("button", { type: "button", class: "btn mini forte", text: "Salvar descrição", disabled: somenteLeitura() || alt.value.trim() === String(f.alt || "").trim() });
+        alt.addEventListener("input", function () {
+          salvarAlt.disabled = somenteLeitura() || alt.value.trim() === String(f.alt || "").trim();
+          PN.aviso(msgAlt, "", "");
         });
+        salvarAlt.addEventListener("click", PN.ocupado(salvarAlt, async function () {
+          var descricao = alt.value.trim().slice(0, 200);
+          try {
+            ok(await sb.from("site_fotos").update({ alt: descricao }).eq("id", f.id));
+            f.alt = descricao;
+            salvarAlt.disabled = true;
+            PN.aviso(msgAlt, "ok", "Descrição salva.");
+          } catch (e) {
+            PN.aviso(msgAlt, "erro", PN.erroTxt(e, "Não foi possível salvar a descrição."));
+          }
+        }));
         var bs = somenteLeitura() ? null : h("div", { class: "foto-botoes" },
           h("button", { type: "button", class: "btn mini", text: "←", "aria-label": "Mover para antes", disabled: i === 0, onclick: function (e) { mover(i, -1, e.currentTarget); } }),
           h("button", { type: "button", class: "btn mini", text: "→", "aria-label": "Mover para depois", disabled: i === lista.length - 1, onclick: function (e) { mover(i, 1, e.currentTarget); } }),
           h("button", { type: "button", class: "btn mini", text: f.live ? "Esconder" : "Mostrar", onclick: function (e) { alternar(f, e.currentTarget); } }),
           h("button", { type: "button", class: "btn mini perigo", text: "Remover", onclick: function (e) { remover(f, e.currentTarget); } }));
         grade.appendChild(h("div", { class: "foto" + (f.live ? "" : " escondida") },
-          h("img", { src: f.url, alt: f.alt || "", loading: "lazy" }), f.live ? null : h("span", { class: "badge", text: "Escondida" }), alt, bs));
+          h("img", { src: f.url, alt: f.alt || "", loading: "lazy" }), f.live ? null : h("span", { class: "badge", text: "Escondida" }),
+          alt, somenteLeitura() ? null : h("div", { class: "linha-botoes esq" }, salvarAlt), msgAlt, bs));
       });
       btnAdd.disabled = lista.length >= (o.max || 12);
       btnAdd.textContent = lista.length >= (o.max || 12) ? "Limite de fotos atingido" : "＋ Adicionar fotos";
