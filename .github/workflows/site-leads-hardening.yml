@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   postgres-regression:
-    name: PostgreSQL 17 — regressão e concorrência
+    name: PostgreSQL 17 — regressão, concorrência e privilégios
     runs-on: ubuntu-latest
     timeout-minutes: 10
     services:
@@ -54,10 +54,13 @@ jobs:
       - name: Criar fixture isolada
         run: psql -X -v ON_ERROR_STOP=1 -f tests/sql/site-leads-fixture.sql
 
-      - name: Aplicar proposta no banco descartável
+      - name: Aplicar proposta do trigger no banco descartável
         run: psql -X -v ON_ERROR_STOP=1 -f security/proposals/site-leads-hardening.sql
 
-      - name: Testar timestamp e limites
+      - name: Aplicar proposta de privilégios no banco descartável
+        run: psql -X -v ON_ERROR_STOP=1 -f security/proposals/site-leads-grants.sql
+
+      - name: Testar timestamp, limites e grants
         run: psql -X -v ON_ERROR_STOP=1 -f tests/sql/site-leads-hardening.sql
 
       - name: Testar 25 requisições simultâneas
