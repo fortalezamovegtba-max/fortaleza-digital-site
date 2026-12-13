@@ -222,3 +222,26 @@ Arquivos centrais comparados por leitura nas duas contas:
 - Não foram executadas chamadas RPC de escrita, restaurações, alterações de grants, migrações, deploys ou testes com dados reais.
 - Não foram lidos valores de `SNAPSHOT_TOKEN`, `SNAPSHOT_KEY`, chaves de serviço ou conteúdo de snapshots.
 - O snapshot observado demonstra que há estado e histórico armazenados; não comprova que a restauração foi testada recentemente nem que todo o processo de recuperação funciona ponta a ponta.
+
+
+### Revisão complementar do formulário `site_leads` — evidências refinadas
+
+Consultas SQL somente leitura adicionais em `xefeimjmvofeujcqlnuv` confirmaram:
+
+- A constraint `site_leads_site_check` limita `site` aos valores `digital` e `move`. Portanto, o contador por site não pode ser contornado criando valores arbitrários; os dois sites mantêm contagens separadas.
+- `criado_em` tem default `now()`, mas `anon` possui INSERT na coluna. Como o cliente pode fornecer um valor explicitamente, o default não impede timestamp retroativo. O trigger não substitui o valor por horário do servidor.
+- O trigger `site_leads_freio` conta os registros recentes por site em janelas de 10 minutos e 1 dia, mas não usa bloqueio/serialização explícita. Requisições concorrentes podem consultar a mesma contagem antes de inserir e ultrapassar o limite.
+- A policy INSERT exige `lida = false`, mas não restringe `criado_em` nem a origem. A constraint do site limita apenas os dois identificadores válidos.
+- `anon` tem INSERT, SELECT, REFERENCES e TRIGGER no nível de tabela/colunas. A policy RLS de SELECT existe apenas para `authenticated`, então SELECT anônimo continua bloqueado por RLS no estado consultado; ainda assim, os privilégios SQL excedentes devem ser reduzidos em mudança separada.
+- A função de trigger é SECURITY DEFINER, usa `search_path = ''` e não é executável diretamente por `anon` nem `authenticated` na consulta de privilégios.
+- A consulta de contagem retornou zero registros em `site_leads` no momento da verificação. Isso não elimina a necessidade de proteger novos envios.
+
+**Plano de correção a preparar (não aplicado):**
+
+1. Fazer o timestamp ser definido exclusivamente no servidor, inclusive quando o cliente tentar enviar `criado_em`.
+2. Tornar o limitador atômico para concorrência, preservando limites independentes de `digital` e `move` se essa for a regra funcional pretendida.
+3. Rever grants de tabela e coluna para manter apenas o necessário ao formulário público e ao painel autenticado.
+4. Testar submissão válida, timestamp retroativo, campos inesperados, limite por site, concorrência e operações administrativas em ambiente local gratuito.
+5. Preparar migração versionada e rollback; não aplicar em produção enquanto não houver validação segura.
+
+Não foi feito teste de escrita, não foi inserido lead artificial e nenhuma permissão foi alterada.
