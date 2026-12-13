@@ -386,3 +386,21 @@ A mudança permanece apenas como proposta. Não foram revogados privilégios no 
 5. Preservar PRs abertos; não mesclar, migrar ou publicar sem autorização específica.
 
 **Limites:** todas as consultas Supabase desta atualização foram SELECT/read-only. Nenhum dado foi inserido ou alterado, nenhum segredo foi lido, nenhum recurso pago foi criado e nenhum deploy/merge foi realizado.
+
+
+## Resultado dos testes automatizados no GitHub Actions — 2026-12-13
+
+- Configuração de Actions permissions conferida pelo responsável: workflows com permissão padrão somente de leitura.
+- Os workflows foram ajustados para aceitar `workflow_dispatch`, mantendo `permissions: contents: read` e checkout fixado em SHA completo.
+- PR #13 — commit testado `b18b394a8dfdf193ab0e821ec2cf845efd77757f`:
+  - Run push #49091549006: sucesso.
+  - Run pull_request #49091549869: sucesso.
+  - Verificação de sintaxe JavaScript e `git diff --check`: sucesso no evento pull_request.
+- PR #14 — commit testado `0680dae2d44b20c6231c1529b09ee453c240418f`:
+  - Run push #49091549420: sucesso.
+  - Run pull_request #49091555984: sucesso.
+  - PostgreSQL 17 descartável: fixture, aplicação das propostas, teste de timestamp, limites de 10 minutos/24 horas, grants/RLS, 25 requisições simultâneas, sintaxe JavaScript e `git diff --check`: todos os passos concluídos com sucesso.
+- Os testes utilizaram somente banco PostgreSQL descartável no runner GitHub Actions. Nenhuma migração ou dado foi aplicado ao Supabase de produção.
+- Os dois workflows usam permissões de leitura; nenhum segredo foi necessário.
+- Os PRs #12, #13 e #14 permanecem separados. Nenhum merge ou deploy foi realizado nesta etapa.
+- Limitação: os testes validam a proposta SQL contra a fixture isolada; não substituem teste de integração em ambiente Supabase de desenvolvimento nem autorizam aplicação em produção.
