@@ -110,9 +110,8 @@ SELECT 'PASS: timestamp do servidor, limites 10 min/24 h e isolamento por site' 
 -- Least privilege: validar grants do formulário público e do painel.
 DO $test$
 BEGIN
-  IF NOT has_table_privilege('anon', 'public.site_leads', 'INSERT') THEN
-    RAISE EXCEPTION 'FAIL: anon perdeu INSERT necessário ao formulário';
-  END IF;
+  -- anon recebe INSERT apenas nas cinco colunas abaixo; não deve ter INSERT
+  -- no nível da tabela. A validação correta é feita por has_column_privilege.
   IF has_table_privilege('anon', 'public.site_leads', 'SELECT')
      OR has_table_privilege('anon', 'public.site_leads', 'REFERENCES')
      OR has_table_privilege('anon', 'public.site_leads', 'TRIGGER')
