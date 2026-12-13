@@ -1,6 +1,12 @@
 name: Teste isolado de concorrência do limite público
 
 on:
+  push:
+    branches:
+      - "security/serialize-public-lead-limit"
+    paths:
+      - "supabase/migrations/20261213100836_site_leads_serializar_limite.sql"
+      - ".github/workflows/test-rate-limit-concurrency.yml"
   pull_request:
     paths:
       - "supabase/migrations/20261213100836_site_leads_serializar_limite.sql"
