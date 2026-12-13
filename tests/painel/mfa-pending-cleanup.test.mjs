@@ -69,7 +69,8 @@ async function executar({ fatores = [], falharRemocao = false } = {}) {
     refreshSession: async () => {},
     signOut: async () => {},
   };
-  const sb = { auth, from() { throw new Error('consulta inesperada no teste'); } };\n  PN.sb = sb;
+  const sb = { auth, from() { throw new Error('consulta inesperada no teste'); } };
+  PN.sb = sb;
   const context = {
     window: { PN, location: { reload() {} } },
     Date, Promise, String, Object, Array, RegExp, Error, Math,
