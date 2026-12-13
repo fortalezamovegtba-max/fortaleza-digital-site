@@ -32,6 +32,19 @@ Se a integração causar falha depois de ativada, primeiro restaurar a capacidad
 - O cabeçalho Origin restringe o uso pelo navegador, mas pode ser falsificado fora dele; a validação real depende do token confirmado pela Cloudflare.
 - O repositório ainda usa a chave pública antiga anon do Supabase. A migração para a chave publicável atual deve ser tratada como tarefa separada, coordenada nos sites e no painel, sem interromper o Fortaleza Move.
 
+
+## Auditoria automatica de segredos no GitHub
+
+O workflow `.github/workflows/secret-scan.yml` executa o Gitleaks em pull requests para `main`, em pushes para `main` e branches `security/**` / `feat/**`, e manualmente.
+
+- O checkout usa `fetch-depth: 0` e o Gitleaks recebe `GITLEAKS_LOG_OPTS=--all`, para examinar o historico Git alcançavel, além dos arquivos atuais.
+- O workflow tem permissao somente de leitura para o conteudo do repositorio e desativa comentarios automaticos.
+- Um alerta deve ser investigado; nao se deve copiar o valor encontrado para issues, comentarios ou logs.
+- Se um segredo verdadeiro for encontrado, remover o valor do codigo atual nao basta: deve-se revogar/rotacionar a credencial e avaliar a limpeza do historico Git. A limpeza de historico exige planejamento porque altera hashes e pode afetar colaboradores.
+- A Site Key do Turnstile e a chave anon/publicavel do Supabase sao publicas por desenho; nao devem ser tratadas como segredos. Alertas correspondentes precisam ser avaliados sem criar allowlist ampla que esconda credenciais privadas.
+- O scan do historico alcançavel pela branch nao garante que refs apagadas, forks, caches ou clones externos tenham sido auditados.
+
+
 ## Tratamento das chaves
 
 - **Site Key (pública):** é um identificador do widget Turnstile e precisa ser entregue ao navegador. Por isso, ela pode aparecer em `config.js`, no HTML carregado ou nas ferramentas do navegador. Não é possível torná-la secreta por máscara, ofuscação ou mudança de arquivo. Sua exposição é esperada e não concede, por si só, acesso administrativo à Cloudflare.
