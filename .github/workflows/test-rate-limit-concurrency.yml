@@ -1,0 +1,96 @@
+name: Teste isolado de concorrência do limite público
+
+on:
+  push:
+    branches:
+      - "security/serialize-public-lead-limit"
+    paths:
+      - "supabase/migrations/20261213100836_site_leads_serializar_limite.sql"
+      - ".github/workflows/test-rate-limit-concurrency.yml"
+  pull_request:
+    paths:
+      - "supabase/migrations/20261213100836_site_leads_serializar_limite.sql"
+      - ".github/workflows/test-rate-limit-concurrency.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  concorrencia:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: tester
+          POSTGRES_PASSWORD: tester
+          POSTGRES_DB: isolated_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U tester -d isolated_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+
+      - name: Preparar cliente PostgreSQL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Criar tabela descartável e aplicar a função real
+        env:
+          PGPASSWORD: tester
+        run: |
+          psql -h localhost -U tester -d isolated_test -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE TABLE public.site_leads (
+            id bigserial PRIMARY KEY,
+            site text NOT NULL,
+            criado_em timestamptz NOT NULL DEFAULT now()
+          );
+          SQL
+          psql -h localhost -U tester -d isolated_test -v ON_ERROR_STOP=1 \
+            -f supabase/migrations/20261213100836_site_leads_serializar_limite.sql
+          psql -h localhost -U tester -d isolated_test -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE TRIGGER site_leads_freio_antes_insert
+          BEFORE INSERT ON public.site_leads
+          FOR EACH ROW EXECUTE FUNCTION public.site_leads_freio();
+          SQL
+
+      - name: Disparar 30 inserções simultâneas
+        env:
+          PGPASSWORD: tester
+        shell: bash
+        run: |
+          set -euo pipefail
+          pids=()
+          for i in $(seq 1 30); do
+            psql -h localhost -U tester -d isolated_test -v ON_ERROR_STOP=1 \
+              -c "INSERT INTO public.site_leads(site) VALUES ('digital');" \
+              >/dev/null 2>&1 &
+            pids+=("$!")
+          done
+
+          sucesso=0
+          bloqueado=0
+          for pid in "${pids[@]}"; do
+            if wait "$pid"; then
+              sucesso=$((sucesso + 1))
+            else
+              bloqueado=$((bloqueado + 1))
+            fi
+          done
+
+          total=$(psql -h localhost -U tester -d isolated_test -Atc \
+            "SELECT count(*) FROM public.site_leads WHERE site = 'digital';")
+          echo "Inserções aceitas: $sucesso"
+          echo "Inserções bloqueadas: $bloqueado"
+          echo "Linhas gravadas: $total"
+
+          test "$sucesso" -eq 20
+          test "$bloqueado" -eq 10
+          test "$total" -eq 20
