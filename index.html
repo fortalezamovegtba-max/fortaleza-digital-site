@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data: blob: https://xefeimjmvofeujcqlnuv.supabase.co; connect-src 'self' https://xefeimjmvofeujcqlnuv.supabase.co; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self'; img-src 'self' data: blob: https://xefeimjmvofeujcqlnuv.supabase.co; connect-src 'self' https://xefeimjmvofeujcqlnuv.supabase.co; object-src 'none'; frame-src https://challenges.cloudflare.com; base-uri 'self'; form-action 'self'">
 <title>Fortaleza Digital Security — Segurança e Tecnologia</title>
 <meta name="description" content="Criação de sites, aplicativos e proteção digital para o seu negócio.">
 <link rel="canonical" href="https://fortalezadigitalsecurity.com.br/"> <!-- nosemgrep: html.security.audit.missing-integrity.missing-integrity (canonical: não carrega arquivo) -->
@@ -132,6 +132,7 @@
         <label for="fc-contato">Telefone ou e-mail</label><input id="fc-contato" type="text" maxlength="160" autocomplete="tel">
         <label for="fc-msg">O que você precisa? (opcional)</label><textarea id="fc-msg" rows="3" maxlength="2000"></textarea>
         <input id="fc-site" class="armadilha" type="text" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div id="fc-turnstile"></div>
         <button id="fc-enviar" class="cta" type="submit">Enviar</button>
         <div id="fc-retorno" class="fc-retorno" role="status" aria-live="polite"></div>
       </form>
@@ -164,6 +165,7 @@
 <script src="supabase.js"></script>
 <script src="config.js"></script>
 <script src="whatsapp.js"></script>
+<script src="turnstile-contato.js"></script>
 <script src="script.js"></script>
 </body>
 </html>
