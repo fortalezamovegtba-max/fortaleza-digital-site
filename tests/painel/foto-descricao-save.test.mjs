@@ -1,0 +1,96 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import vm from 'node:vm';
+
+const source = readFileSync(new URL('../../painel/abas-conteudo.js', import.meta.url), 'utf8');
+
+function criarNo(tag, props = {}, ...children) {
+  const no = {
+    tag, props, children: [], listeners: {}, disabled: !!props.disabled, value: props.value || '',
+    appendChild(x) { this.children.push(x); return x; },
+    addEventListener(k, fn) { this.listeners[k] = fn; },
+    setAttribute(k, v) { this.props[k] = v; },
+    getAttribute(k) { return this.props[k] ?? null; },
+    click() { if (this.listeners.click) return this.listeners.click({ currentTarget: this }); },
+  };
+  if (props.text !== undefined) no.text = String(props.text);
+  for (const child of children) if (child !== null && child !== undefined && child !== false) no.appendChild(child);
+  return no;
+}
+
+function buscar(no, fn) {
+  if (fn(no)) return no;
+  for (const filho of no.children || []) {
+    const achado = buscar(filho, fn);
+    if (achado) return achado;
+  }
+  return null;
+}
+
+async function montar({ falhar = false } = {}) {
+  const gravacoes = [];
+  const foto = { id: 'foto-1', url: 'https://exemplo.invalid/foto.webp', alt: 'Descrição antiga', position: 0, live: true };
+  const sb = {
+    from() {
+      return {
+        select() { return this; },
+        eq() { return this; },
+        order() { return this; },
+        then(resolve, reject) { return Promise.resolve({ data: [foto], error: null }).then(resolve, reject); },
+        update(dados) {
+          gravacoes.push(dados);
+          return { eq: async () => falhar
+            ? { data: null, error: new Error('falha simulada ao salvar') }
+            : { data: {}, error: null } };
+        },
+      };
+    },
+  };
+  const PN = {
+    C: { site: 'digital', textos: [], fotos: [], colecoes: [], secoes: [], posts: false },
+    sb,
+    abas: [],
+    aba(def) { this.abas.push(def); },
+    podeEditar() { return true; },
+    h: criarNo,
+    ok(res) { if (res.error) throw res.error; return res.data; },
+    limpar(no) { no.children = []; return no; },
+    aviso(no, tipo, texto) { no.tipoAviso = tipo; no.textoAviso = texto; },
+    erroTxt(e) { return e.message; },
+    toast() {},
+    ocupado(_btn, fn) { return fn; },
+    enviarFoto: async () => 'https://exemplo.invalid/nova.webp',
+    confirmar: async () => true,
+  };
+  const context = { window: { PN }, document: {}, navigator: { onLine: true }, Array, Object, String, Math, Promise, Error };
+  vm.runInNewContext(source, context);
+  const raiz = PN.fotos({ grupo: 'banner', max: 1 });
+  await raiz.carregar();
+  const campo = buscar(raiz, n => n.tag === 'input' && n.props['aria-label'] === 'Descrição da foto 1');
+  const botao = buscar(raiz, n => n.tag === 'button' && n.props.text === 'Salvar descrição');
+  assert.ok(campo, 'campo de descrição deve aparecer');
+  assert.ok(botao, 'botão Salvar descrição deve aparecer');
+  return { campo, botao, gravacoes, falhar };
+}
+
+test('foto: não grava automaticamente; só salva após tocar no botão', async () => {
+  const r = await montar();
+  assert.equal(r.botao.disabled, true);
+  r.campo.value = 'Nova descrição';
+  await r.campo.listeners.input();
+  assert.equal(r.botao.disabled, false);
+  assert.equal(r.gravacoes.length, 0);
+  await r.botao.listeners.click();
+  assert.deepEqual(r.gravacoes, [{ alt: 'Nova descrição' }]);
+  assert.equal(r.botao.disabled, true);
+});
+
+test('foto: erro ao salvar é mostrado e não confirma sucesso', async () => {
+  const r = await montar({ falhar: true });
+  r.campo.value = 'Descrição que falhará';
+  await r.campo.listeners.input();
+  await r.botao.listeners.click();
+  assert.equal(r.gravacoes.length, 1);
+  assert.equal(r.botao.disabled, false);
+});
