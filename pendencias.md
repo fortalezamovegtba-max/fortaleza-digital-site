@@ -127,20 +127,22 @@ As duas funções de snapshot chamam `cofre._confere(p_token)`; a função compa
 - [x] Advisors de segurança consultados.
 - [x] Policies RLS, grants de `site_leads`, funções e triggers relevantes inspecionados.
 - [x] Branch de auditoria criada: `security/auditoria-inicial-2026-12-13`.
-- [ ] Adicionar este arquivo à branch e abrir PR.
+- [x] Adicionar este arquivo à branch e abrir PR #12.
 - [ ] Criar ambiente de desenvolvimento Supabase após cotação e autorização de custo.
 - [ ] Corrigir e testar itens P0/P1 em branch Supabase.
 - [ ] Executar testes de regressão do formulário, painel e CRM.
 - [ ] Solicitar revisão/aprovação antes de merge ou deploy.
+- [ ] Comparar a cópia privada `dasilvagonchoroskie-cpu/fortaleza-digital-site` com o repositório ativo; acesso de leitura pelo conector antigo ainda precisa ser validado.
 
 ## PR e validação
 
 - Branch: `security/auditoria-inicial-2026-12-13`
-- PR: pendente de criação.
+- PR #12: https://github.com/fortalezamovegtba-max/fortaleza-digital-site/pull/12 (aberto; não mesclado).
 - Testes executados nesta rodada: consultas SQL somente leitura, inspeção estática de arquivos do frontend/painel e consulta de advisors.
 - Testes dinâmicos de formulário/autenticação/CRM: não executados.
 - Produção alterada: não.
 - Merge/deploy: não.
+- Diff do PR revisado: 1 arquivo novo (`pendencias.md`), 147 linhas adicionadas; estado do PR: aberto e mergeable.
 
 ## Rollback
 
