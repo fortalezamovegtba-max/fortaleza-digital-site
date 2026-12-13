@@ -202,13 +202,19 @@
       if (msg.length > 2000) return dizer('A mensagem passou de 2000 caracteres.', true);
       if (Date.now() < espera) return dizer('Sua mensagem já foi enviada. Aguarde um instante para enviar outra.', true);
       if (!navigator.onLine || !sb) return dizer('Sem internet agora. Tente de novo ou fale pelo WhatsApp.', true);
+      var protegido = !!C.TURNSTILE_SITE_KEY;
+      if (protegido && !(window.FD_ANTIBOT && window.FD_ANTIBOT.pronto())) return dizer('Aguarde a verificação de segurança e toque em Enviar de novo. Se não aparecer, fale pelo WhatsApp.', true);
       enviando = true; btn.disabled = true; dizer('Enviando…');
       try {
-        var r = await sb.from('site_leads').insert({ site: SITE, nome: nome, contato: contato, mensagem: msg, origem: 'site' });
-        if (r.error) throw r.error;
+        if (protegido) {
+          await window.FD_ANTIBOT.enviar({ nome: nome, contato: contato, mensagem: msg });
+        } else {
+          var r = await sb.from('site_leads').insert({ site: SITE, nome: nome, contato: contato, mensagem: msg, origem: 'site' });
+          if (r.error) throw r.error;
+        }
         form.reset(); espera = Date.now() + 20000; dizer('Recebemos! Em breve a gente fala com você.');
       } catch (err) {
-        dizer(/Muitos envios/i.test(String(err && err.message)) ? 'Muitos envios agora. Tente em alguns minutos ou fale pelo WhatsApp.' : 'Não foi possível enviar agora. Tente de novo ou fale pelo WhatsApp.', true);
+        dizer(/Muitos envios/i.test(String(err && err.message)) || (err && err.codigo === 'limite') ? 'Muitos envios agora. Tente em alguns minutos ou fale pelo WhatsApp.' : 'Não foi possível enviar agora. Tente de novo ou fale pelo WhatsApp.', true);
       } finally { enviando = false; btn.disabled = false; }
     });
   }
