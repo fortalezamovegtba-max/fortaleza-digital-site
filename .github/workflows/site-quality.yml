@@ -1,6 +1,7 @@
 name: Verificacoes basicas do site
 
 on:
+  workflow_dispatch:
   pull_request:
     branches:
       - main
