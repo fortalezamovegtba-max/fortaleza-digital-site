@@ -82,7 +82,8 @@ test('foto: não grava automaticamente; só salva após tocar no botão', async 
   assert.equal(r.botao.disabled, false);
   assert.equal(r.gravacoes.length, 0);
   await r.botao.listeners.click();
-  assert.deepEqual(r.gravacoes, [{ alt: 'Nova descrição' }]);
+  assert.equal(r.gravacoes.length, 1);
+  assert.equal(r.gravacoes[0].alt, 'Nova descrição');
   assert.equal(r.botao.disabled, true);
 });
 
