@@ -5,6 +5,8 @@ import vm from 'node:vm';
 
 const source = readFileSync(new URL('../../painel/abas-gestao.js', import.meta.url), 'utf8');
 
+const criados = [];
+
 function criarNo(tag, props = {}, ...children) {
   const node = {
     tag, props, children: [], listeners: {}, disabled: false, value: '',
@@ -15,6 +17,7 @@ function criarNo(tag, props = {}, ...children) {
     removeAttribute(name) { delete this.props[name]; },
     focus() {},
   };
+  criados.push(node);
   if (props.text !== undefined) node.text = String(props.text);
   for (const child of children) {
     if (child === null || child === undefined || child === false) continue;
@@ -76,14 +79,16 @@ async function executar({ fatores = [], falharRemocao = false } = {}) {
     Date, Promise, String, Object, Array, RegExp, Error, Math,
   };
   vm.runInNewContext(source, context);
+  criados.length = 0;
   const el = criarNo('main');
   const conta = abas.find(a => a.id === 'conta');
   assert.ok(conta, 'aba Conta deve ser registrada');
   await conta.montar(el);
-  const ligar = localizar(el, 'Ligar a verificação em duas etapas');
+  const ligar = criados.find(n => n.tag === 'button' && n.props.text === 'Ligar a verificação em duas etapas');
   assert.ok(ligar, 'botão de ativação MFA deve aparecer');
-  await ligar.listeners.click();
-  return { ordem };
+  let erro = null;
+  try { await ligar.listeners.click(); } catch (e) { erro = e; }
+  return { ordem, erro };
 }
 
 test('MFA: remove fatores pendentes em sequência antes de cadastrar o novo', async () => {
