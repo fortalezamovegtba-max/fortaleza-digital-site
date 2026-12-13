@@ -1,29 +1,37 @@
 # Proteção anti-robô do formulário (Cloudflare Turnstile)
 
-Estado: **preparado, desligado**. `TURNSTILE_SITE_KEY` está vazia em `config.js`, então o formulário funciona como antes.
+Estado desta branch: **integração preparada e chave pública configurada** em config.js. A chave secreta deve permanecer somente nos segredos do Supabase; nunca deve ser colocada no GitHub ou no navegador.
 
-## Fluxo quando ligado
-Navegador → Edge Function `contato-publico` → Siteverify (success, hostname, action `contato`) → `site_leads` (site `digital`).
-Os limites do gatilho `site_leads_freio` continuam valendo. O honeypot também é conferido no servidor.
+A Edge Function contato-publico está publicada no projeto Supabase. A integração só será considerada validada depois do teste ponta a ponta no formulário real do site.
 
-## Ordem para ativar (só após a revisão técnica)
-1. Cloudflare → Turnstile → criar widget **Managed** (grátis) com os domínios `fortalezadigitalsecurity.com.br` e `www.fortalezadigitalsecurity.com.br`.
-2. Supabase → Edge Functions → Secrets → criar `TURNSTILE_SECRET_KEY` com a chave secreta. Não enviar por chat nem gravar no GitHub.
-3. Publicar a função `contato-publico` com `verify_jwt = false` (`supabase/config.toml`).
-4. Testar a função antes de mexer no site: pedido sem token deve dar 403.
-5. Preencher `TURNSTILE_SITE_KEY` (chave **pública**) em `config.js`, revisar e publicar o site.
-6. Fazer um envio de teste (contato fictício) e um segundo, para ver o token renovar.
-7. Aplicar `supabase/proposals/site-leads-digital-so-pela-funcao.sql`. **Só aqui** o envio direto pela API fica bloqueado.
-8. Confirmar que um INSERT direto com a chave pública para `site = 'digital'` é negado e que o site Fortaleza Move continua gravando.
+## Fluxo
 
-## Como voltar
-1. Primeiro remover a política (comando no fim do arquivo SQL).
-2. Depois esvaziar `TURNSTILE_SITE_KEY`.
+Navegador → widget Turnstile → Edge Function contato-publico → Siteverify → site_leads com site = 'digital'.
+
+O servidor confere o token, a ação contato e o hostname autorizado antes de gravar. Sem token válido ou sem configuração, a gravação é recusada. O gatilho site_leads_freio continua valendo.
+
+## Validação e ativação
+
+1. Revisar o PR e confirmar que a chave pública está correta e que a chave secreta existe no Supabase, sem revelar seu valor.
+2. Após autorização para mesclar/publicar, disponibilizar a versão do site com o widget.
+3. Abrir o próprio site e enviar um contato de teste claramente fictício.
+4. Confirmar que o widget aparece, que a Edge Function aceita o token real e que o registro chega em site_leads com site = 'digital'.
+5. Confirmar que um token já utilizado não pode ser reutilizado e que o formulário renova o desafio para uma nova tentativa.
+6. Confirmar que o fluxo do Fortaleza Move (site = 'move') continua funcionando.
+7. Somente depois desses testes, avaliar e aplicar a proposta SQL supabase/proposals/site-leads-digital-so-pela-funcao.sql, que bloqueia INSERT direto apenas para site = 'digital'.
+
+Os testes automatizados do PR usam Siteverify, banco e navegador simulados. Eles verificam o comportamento do código, mas **não substituem** o teste real descrito acima.
+
+## Como voltar atrás
+
+Se a integração causar falha depois de ativada, primeiro restaurar a capacidade de INSERT direto removendo a política restritiva (caso ela já tenha sido aplicada); depois retirar a chave pública de config.js e publicar a versão corrigida. A chave secreta não deve ser exposta nem copiada para o repositório.
 
 ## Limites conhecidos
-- O site Fortaleza Move grava direto na mesma tabela (`site = 'move'`) e **não** fica protegido.
-- O cabeçalho `Origin` pode ser falsificado fora do navegador; quem barra o robô é o token.
-- O Supabase informa que as chaves antigas (`anon`/`service_role`) valem até o fim de 2026. `config.js` usa a `anon`: migrar para `sb_publishable_...` nos dois sites e no painel é urgente e é outra tarefa.
 
-## Testes
-`node --test tests/antibot/` (Siteverify e banco simulados).
+- O site Fortaleza Move grava diretamente na mesma tabela (site = 'move') e não passa por este Turnstile.
+- O cabeçalho Origin restringe o uso pelo navegador, mas pode ser falsificado fora dele; a validação real depende do token confirmado pela Cloudflare.
+- O repositório ainda usa a chave pública antiga anon do Supabase. A migração para a chave publicável atual deve ser tratada como tarefa separada, coordenada nos sites e no painel, sem interromper o Fortaleza Move.
+
+## Testes automatizados
+
+node --test tests/antibot/ — testes locais/simulados. Não afirmam que o widget real, a Cloudflare ou a gravação de produção foram testados.
