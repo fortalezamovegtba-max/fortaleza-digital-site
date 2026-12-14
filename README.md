@@ -41,4 +41,4 @@ O responsável informou que cadastrou o segredo do Turnstile e enviou um formul�
 
 Consulte [pendencias.md](pendencias.md) para o estado detalhado, evidências, decisões pendentes e histórico. O [CHANGELOG.md](CHANGELOG.md) registra as principais alterações concluídas.
 
-**Atenção:** o campo de descrição salvo pelo painel é o atributo acessível `alt`; uma legenda visível junto da foto ainda não foi implementada. A obrigatoriedade de MFA ainda depende de decisão.
+O painel permite salvar, pelo botão **Salvar textos**, a descrição acessível (`alt`) e a legenda visível (`legenda`) separadamente. A legenda aparece junto das fotos do portfólio e do banner quando preenchida. A obrigatoriedade de MFA ainda depende de decisão.
