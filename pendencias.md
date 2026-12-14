@@ -1,3 +1,9 @@
+## Atualização de decisões e validações — 14/12/2026
+
+- **Turnstile:** validação manual concluída nos dois sites. Foram confirmados três registros de formulário em cada site (seis no total) no Supabase. Não é necessário novo envio de teste nesta rodada.
+- **Backup de imagens:** por decisão do responsável, não será desenvolvido backup adicional dos arquivos binários do Storage. As imagens originais já são guardadas em uma pasta própria e podem ser reenviadas. O backup atual de conteúdo/metadados permanece como está.
+- **Documentação contínua:** novas correções, resultados de testes, merges e decisões devem ser registrados nesta documentação conforme a auditoria avançar. Preservar o histórico abaixo.
+
 # Pendências — Fortaleza Digital Security
 
 > Situação consolidada em 14/12/2026. A seção **Situação atual** abaixo prevalece sobre anotações históricas posteriores, que foram mantidas para preservar o histórico da auditoria.
@@ -9,7 +15,7 @@
 
 - Supabase ativo e saudável; migrações de produção listadas até `20261214002954_site_restaurar_private_helper`.
 - Tabelas públicas do site com RLS habilitado. A leitura anônima de fotos e itens está limitada a registros com `live = true`; posts públicos dependem de `publicado = true`.
-- Formulários FDS e Move usam funções Edge separadas. `contato-publico` está ACTIVE (versão 5) e `contato-publico-move` está ACTIVE (versão 3). O responsável informou que cadastrou o segredo Turnstile e enviou um formulário de teste. Nenhum valor de segredo foi lido.
+- Formulários FDS e Move usam funções Edge separadas. `contato-publico` está ACTIVE (versão 5) e `contato-publico-move` está ACTIVE (versão 3). Em 14/12/2026, foram confirmados no banco três envios de formulário do FDS e três da Move (seis registros no total). O conteúdo pessoal dos registros não foi exposto nesta documentação. Nenhum valor de segredo foi lido.
 - `site_leads`: RLS ativo; `anon` não tem acesso direto à tabela; `authenticated` pode ler/excluir conforme RLS e atualizar somente a coluna `lida`; a gravação do formulário usa `service_role` dentro da Edge Function.
 - O trigger `site_leads_freio` usa advisory transaction lock por site e mantém os limites de 20 envios/10 minutos e 200/24 horas. A coluna `criado_em` tem default `now()`; as Edge Functions não recebem nem enviam esse campo.
 - As duas RPCs antigas de snapshot `crm_snapshot_assumir` e `crm_snapshot_gravar` só permitem EXECUTE a `service_role` e `postgres`. Os helpers de autorização do site foram movidos para o schema privado; as policies continuam referenciando os helpers.
@@ -28,7 +34,7 @@
    default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://xefeimjmvofeujcqlnuv.supabase.co; font-src 'self' data:; connect-src 'self' https://xefeimjmvofeujcqlnuv.supabase.co https://fortaleza-licencas.fortalezadigitalsecurity.workers.dev; object-src 'none'; frame-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
    ```
    Cabeçalhos adicionais: `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin` e `Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()`. Manter HSTS atual.
-4. **Backup e restauração:** o backup do painel registra conteúdo/metadados e URLs, não os bytes das imagens do Storage. Testar plano de restauração e retenção dos objetos separadamente.
+4. **Backup das imagens — decisão:** não implementar exportação/restauração dos arquivos binários do Storage nesta etapa. O responsável mantém cópias originais de todas as imagens em uma pasta própria e poderá reenviá-las se necessário. O backup atual continua cobrindo conteúdo, metadados e URLs; essa limitação é conhecida e aceita. Não tratar como pendência recorrente, salvo se o processo de armazenamento local mudar.
 5. **Chave pública Supabase:** o frontend ainda usa a chave pública legada `anon`. Planejar migração para chave publishable coordenada entre os dois sites e demais clientes do projeto compartilhado; a chave pública não é segredo.
 6. **Cofre:** o advisor informa que `cofre.acesso` não tem chave primária e que as três tabelas do schema `cofre` não têm policies. A consulta confirmou RLS ativo e grants apenas para `postgres`; não há evidência de exposição direta a `anon`/ `authenticated`. Tratar como revisão de desenho, não como falha pública confirmada.
 7. **DNS e domínio:** não foram alterados nem auditados nesta rodada; manter como trilha separada, sem bloquear as demais correções.
@@ -54,7 +60,7 @@ A proteção contra senhas vazadas do Supabase Auth foi adiada por decisão do r
 ### Limites desta auditoria
 
 - Consultas Supabase desta atualização foram somente leitura. Nenhuma migração, grant, policy, dado, segredo, DNS ou configuração de autenticação foi alterada.
-- As funções Edge estão ativas; o teste manual do formulário foi informado pelo responsável, não reproduzido nesta auditoria.
+- As funções Edge estão ativas. O responsável realizou os testes manuais; a auditoria confirmou três registros FDS e três Move no banco, sem repetir envios para não criar dados adicionais.
 - Os testes de CI citados são os dos commits/PRs identificados; não equivalem a teste completo de todos os fluxos em aparelho real.
 - Não foram executados testes de login/MFA, restauração do Storage ou auditoria externa de cabeçalhos HTTP.
 
@@ -484,11 +490,11 @@ Esta seção prevalece sobre notas históricas anteriores quando houver divergê
 
 ### Pendências reais
 1. Teste funcional de login/MFA no painel: conta sem fator, conta com TOTP, recuperação e troca de aparelho. Antes de exigir MFA para todos, definir a política e a recuperação.
-2. Testar restauração do Storage: o backup do painel contém metadados e URLs, não os bytes das imagens.
+2. **Backup das imagens — decisão registrada:** não implementar backup dos bytes do Storage; o responsável mantém cópias locais das imagens originais. A decisão está documentada e não é uma pendência.
 3. Planejar migração da chave pública Supabase legada para publishable, coordenada com Move e demais clientes do projeto compartilhado.
 4. Revisar o desenho do schema `cofre`; as consultas anteriores não indicaram acesso direto por anon/authenticated. Não tratar o aviso de RLS sem policy como exposição confirmada.
 5. PR #17 permanece Draft e suspensa: não usar o Supabase do site para implementar snapshot do CRM, pois a arquitetura do CRM usa outro projeto/serviços.
-6. Fazer validação manual final do Turnstile no site publicado, incluindo carregar o formulário, completar o desafio e enviar um teste controlado.
+6. **Turnstile — validação manual concluída:** o responsável enviou três formulários em cada site. Os seis registros foram confirmados no banco em 14/12/2026. Não repetir testes em produção sem necessidade.
 
 ### Decisões e limites
 - A zona Cloudflare permanece Somente DNS. Proxy, alteração de DNS e mudanças na VPS não fazem parte desta auditoria nem são pendências.
