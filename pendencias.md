@@ -462,3 +462,12 @@ A mudança permanece apenas como proposta. Não foram revogados privilégios no 
 - Os dois workflows usam permissões de leitura; nenhum segredo foi necessário.
 - Os PRs #12, #13 e #14 permanecem separados. Nenhum merge ou deploy foi realizado nesta etapa.
 - Limitação: os testes validam a proposta SQL contra a fixture isolada; não substituem teste de integração em ambiente Supabase de desenvolvimento nem autorizam aplicação em produção.
+
+
+## Legendas visíveis das fotos — implementação em revisão
+
+- Foi preparada uma coluna `legenda` separada de `alt`, com limite de 300 caracteres.
+- O painel terá campos independentes para descrição acessível e legenda visível, salvos pelo botão **Salvar textos**.
+- A legenda será exibida junto da foto nas áreas públicas de galeria/portfólio e no banner quando preenchida.
+- A migração SQL está versionada no repositório Fortaleza Move porque os dois sites usam o mesmo projeto Supabase. Ela ainda **não foi aplicada** no banco de produção.
+- A alteração está em branch/PR para revisão. Não houve publicação nem alteração de dados existentes.
