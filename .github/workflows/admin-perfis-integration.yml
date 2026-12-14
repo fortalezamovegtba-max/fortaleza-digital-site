@@ -125,7 +125,6 @@ jobs:
             --output /tmp/admin-perfis-resposta.txt --write-out "%{http_code}" \
             -H "Origin: https://fortalezadigitalsecurity.com.br" \
             -H "apikey: $ANON_KEY" \
-            -H "Authorization: Bearer invalid-test-token" \
             "$API_URL/functions/v1/admin-perfis" || true)
           echo "Resposta de prontidão da Edge Function: HTTP $codigo"
           cat /tmp/admin-perfis-resposta.txt || true
