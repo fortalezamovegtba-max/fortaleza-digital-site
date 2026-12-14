@@ -30,5 +30,6 @@ jobs:
           grep -F "targetId === callerId" supabase/functions/admin-perfis/index.ts
           grep -F "admin.auth.admin.inviteUserByEmail" supabase/functions/admin-perfis/index.ts
           grep -F 'userClient.from("site_perfis")' supabase/functions/admin-perfis/index.ts
+          grep -F "Keep the Auth account intact" supabase/functions/admin-perfis/index.ts
           grep -F "verify_jwt = true" supabase/config.toml
           grep -F "papel !== \"dono\"" supabase/functions/admin-perfis/index.ts
