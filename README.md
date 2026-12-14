@@ -33,18 +33,10 @@ O responsável informou que cadastrou o segredo do Turnstile e enviou um formul�
 - As RPCs antigas de snapshot do cofre não são executáveis por `anon` nem `authenticated`.
 - O bucket `site-fotos` é público para imagens destinadas ao site; não armazenar documentos ou arquivos privados nele.
 
-## Testes
+## Painel: fotos
 
-- PR #13: verificações básicas de sintaxe e diff — aprovado.
-- PR #18: testes anti-robô, verificações do site e Gitleaks — aprovados.
-- PR #21: testes do painel e formulário — aprovados.
-- PR #24: verificações básicas e testes anti-robô — aprovados.
-- PR #12: auditoria e documentação FDS mescladas em 14/12/2026; os testes de sintaxe, cobertura CSP e formulário anti-robô passaram.
-- PR #19 do site Fortaleza Move: documentação e cobertura CSP mescladas em 14/12/2026 (commit `eb6cb788`).
-- PR #12 desta documentação FDS: permanece aberto; a mesclagem aguarda o GitHub reconhecer o check obrigatório `Sintaxe JavaScript`.
+O painel permite salvar, pelo botão **Salvar textos**, a descrição acessível (`alt`) e a legenda visível (`legenda`) separadamente. A legenda aparece junto das fotos do portfólio e do banner quando preenchida.
 
-## Documentação e pendências
+## Anotações internas
 
-Consulte [pendencias.md](pendencias.md) para o estado detalhado, evidências, decisões pendentes e histórico. O [CHANGELOG.md](CHANGELOG.md) registra as principais alterações concluídas.
-
-O painel permite salvar, pelo botão **Salvar textos**, a descrição acessível (`alt`) e a legenda visível (`legenda`) separadamente. A legenda aparece junto das fotos do portfólio e do banner quando preenchida. A obrigatoriedade de MFA ainda depende de decisão.
+Pendências, auditorias e histórico ficam num repositório privado. Não publicar essas anotações aqui.
