@@ -65,39 +65,75 @@
     caixa.appendChild(msg);
     if (PN.ehDono()) el.appendChild(caixa);
 
-    /* Prévia pública: iframe isolado, sem acesso à origem/armazenamento do painel. */
+    /* Prévia pública: sandbox sem acesso à origem do painel.
+       O painel envia somente conteúdo já publicado por postMessage; nunca envia sessão ou dados privados. */
     var previa = h("section", { class: "grupo caixa previa-site" },
       h("div", { class: "previa-cabecalho" },
         h("div", {}, h("h3", { text: "Prévia do site" }),
-          h("p", { class: "dica", text: "Espelho da página pública. Salve suas alterações e atualize a prévia para conferir o resultado." })),
+          h("p", { class: "dica", text: "Espelho visual do conteúdo publicado. Formulários, links e ações ficam desativados nesta prévia." })),
         h("button", { type: "button", class: "btn mini", text: "Atualizar prévia", "aria-label": "Atualizar prévia do site" })));
     var quadro = h("div", { class: "previa-quadro" });
     var frame = h("iframe", {
-      class: "previa-frame", title: "Prévia da página inicial do site",
+      class: "previa-frame", title: "Prévia visual da página inicial do site",
       loading: "lazy", referrerpolicy: "no-referrer",
       sandbox: "allow-scripts"
     });
-    var estadoPrevia = h("p", { class: "dica previa-estado", text: "Carregando a página pública…" });
-    frame.addEventListener("load", function () { estadoPrevia.textContent = "Prévia carregada em modo somente visual. Links, formulários e navegação ficam bloqueados por segurança."; });
+    var estadoPrevia = h("p", { class: "dica previa-estado", text: "Preparando prévia isolada…" });
     quadro.appendChild(frame); previa.appendChild(estadoPrevia); previa.appendChild(quadro);
     var botaoPrevia = previa.querySelector("button");
+    var origemPrevia = "";
+    async function dadosPublicosPrevia() {
+      var consultas = [
+        sb.from("site_texts").select("key,value").eq("site", C.site),
+        sb.from("site_settings").select("sections_order,sections_off").eq("site", C.site).maybeSingle(),
+        sb.from("site_itens").select("id,colecao,titulo,subtitulo,texto,preco,link,extra,position,live").eq("site", C.site).eq("live", true).order("position"),
+        sb.from("site_fotos").select("id,grupo,ref,url,alt,legenda,position,live").eq("site", C.site).eq("live", true).order("position")
+      ];
+      if (C.site === "move") consultas.push(sb.from("site_posts").select("*").eq("site", "move").eq("publicado", true).order("destaque", { ascending: false }).order("criado_em", { ascending: false }).limit(12));
+      var r = await Promise.all(consultas);
+      r.forEach(function (x) { if (x.error) throw x.error; });
+      return {
+        textos: r[0].data || [], settings: r[1].data || null,
+        itens: r[2].data || [], fotos: r[3].data || [],
+        posts: C.site === "move" ? (r[4].data || []) : []
+      };
+    }
+    function enviarDadosPrevia() {
+      if (!frame.contentWindow) return;
+      estadoPrevia.textContent = "Carregando conteúdo público…";
+      dadosPublicosPrevia().then(function (dados) {
+        frame.contentWindow.postMessage({ type: "fortaleza-preview-data", site: C.site, dados: dados }, "*");
+      }).catch(function (e) {
+        console.error("Prévia pública:", e);
+        estadoPrevia.textContent = "Não foi possível carregar os dados públicos. Atualize a prévia ou tente novamente.";
+      });
+    }
+    frame.addEventListener("load", function () {
+      estadoPrevia.textContent = "Página isolada carregada; enviando somente dados públicos…";
+      enviarDadosPrevia();
+    });
+    window.addEventListener("message", function (ev) {
+      if (ev.source !== frame.contentWindow || !ev.data || ev.data.type !== "fortaleza-preview-ready" || ev.data.site !== C.site) return;
+      estadoPrevia.textContent = "Prévia carregada em modo somente visual. A proteção do formulário continua ativa no site público.";
+    });
     function atualizarPrevia() {
       if (!C.siteUrl) { estadoPrevia.textContent = "Endereço do site não configurado."; return; }
       var destino;
       try {
         destino = new URL(C.siteUrl);
-        if (destino.protocol !== "https:" || destino.origin !== window.location.origin) {
-          estadoPrevia.textContent = "Por segurança, a prévia só abre o site publicado na mesma origem do painel.";
+        if (destino.protocol !== "https:" || destino.hostname !== window.location.hostname && C.site !== "move") {
+          estadoPrevia.textContent = "Endereço oficial da prévia inválido.";
           return;
         }
       } catch (e) { estadoPrevia.textContent = "Endereço do site inválido."; return; }
-      destino.searchParams.set("painel-preview", String(Date.now()));
-      estadoPrevia.textContent = "Atualizando prévia…";
+      origemPrevia = destino.origin;
+      destino.searchParams.set("painel-preview", "1");
+      destino.searchParams.set("painel-preview-cache", String(Date.now()));
+      estadoPrevia.textContent = "Abrindo prévia isolada…";
       frame.src = destino.href;
     }
     botaoPrevia.addEventListener("click", atualizarPrevia);
-    el.appendChild(previa);
-    atualizarPrevia();
+
   } });
 
   /* ---------- Contatos recebidos ---------- */
