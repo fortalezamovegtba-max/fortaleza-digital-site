@@ -124,5 +124,5 @@ Detalhes importantes:
 - Migration aplicada e listada no histórico de migrações do projeto.
 - Edge Function implantada e ativa na versão 4 com verificação JWT obrigatória.
 - O teste de ponta a ponta de convite, entrega de e-mail e login de editor/leitor ainda depende de destinatários reais. Nenhuma conta ou perfil de pessoa foi criado, convidado, alterado ou revogado nesta execução.
-- A CI dos dois repositórios ainda precisa concluir antes da mesclagem e publicação dos sites.
+- FDS PR #46 foi mesclada no commit `1310350d114aebeb31f2cb7c9295ccf3603a504b`; Move PR #36 foi mesclada no commit `c4c392133859d6034cd93c1465c2e8e44c4ab9e9`. Os arquivos JavaScript publicados dos dois painéis foram consultados e já contêm a nova administração de perfis.
 - A política MFA continua a mesma: contas sem fator verificado não são forçadas a usar TOTP. A obrigatoriedade geral e a recuperação continuam pendentes.
