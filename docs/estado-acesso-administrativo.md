@@ -176,4 +176,4 @@ Resultado da execução de integração — SUCCESS:
 - A execução detectou e corrigiu um erro na leitura do nível AAL2: a Edge Function agora lê a claim AAL do JWT somente depois de validar a sessão com `auth.getUser`. A sessão AAL1 foi bloqueada e a AAL2 autorizada.
 - O workflow encerrou os containers locais e descartou todos os dados fictícios com sucesso.
 
-A correção da Edge Function está validada na PR, mas ainda precisa ser mesclada e implantada no Supabase de produção. Até essa implantação, a versão hospedada permanece na versão 4.
+A correção foi mesclada na PR #48 e implantada no Supabase em 14/12/2026. A função `admin-perfis` está **ACTIVE, versão 5, verify_jwt=true**, confirmado pela listagem de Edge Functions. Nenhum usuário, perfil ou fator MFA de produção foi criado ou alterado durante os testes. Não foi feito login com conta real de produção após o deploy.
