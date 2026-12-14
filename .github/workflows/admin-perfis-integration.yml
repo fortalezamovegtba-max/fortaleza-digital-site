@@ -59,6 +59,19 @@ jobs:
           [auth.mfa.totp]
           enroll_enabled = true
           verify_enabled = true
+
+          [api]
+          port = 55421
+
+          [db]
+          port = 55422
+          shadow_port = 55420
+
+          [studio]
+          port = 55423
+
+          [inbucket]
+          port = 55424
           EOF
 
       - name: Iniciar serviços locais do Supabase
@@ -96,12 +109,12 @@ jobs:
           PGPASSWORD: postgres
         run: |
           set -euo pipefail
-          psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/supabase/bootstrap.sql
-          psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261214001418_site_helpers_private_schema.sql
-          psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261214002954_site_restaurar_private_helper.sql
-          psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261214150441_admin_roles_least_privilege.sql
-          psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261214152112_site_perfis_lock_last_owner_and_least_privilege.sql
-          psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE TRIGGER site_perfis_ultimo_dono BEFORE UPDATE OR DELETE ON public.site_perfis FOR EACH ROW EXECUTE FUNCTION public.site_perfis_ultimo_dono();"
+          psql -h 127.0.0.1 -p 55422 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/supabase/bootstrap.sql
+          psql -h 127.0.0.1 -p 55422 -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261214001418_site_helpers_private_schema.sql
+          psql -h 127.0.0.1 -p 55422 -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261214002954_site_restaurar_private_helper.sql
+          psql -h 127.0.0.1 -p 55422 -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261214150441_admin_roles_least_privilege.sql
+          psql -h 127.0.0.1 -p 55422 -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261214152112_site_perfis_lock_last_owner_and_least_privilege.sql
+          psql -h 127.0.0.1 -p 55422 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE TRIGGER site_perfis_ultimo_dono BEFORE UPDATE OR DELETE ON public.site_perfis FOR EACH ROW EXECUTE FUNCTION public.site_perfis_ultimo_dono();"
 
       - name: Iniciar Edge Function somente no Supabase local
         working-directory: /tmp/supabase-ci
