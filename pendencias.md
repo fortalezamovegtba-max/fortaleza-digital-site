@@ -15,13 +15,13 @@
 - As duas RPCs antigas de snapshot `crm_snapshot_assumir` e `crm_snapshot_gravar` só permitem EXECUTE a `service_role` e `postgres`. Os helpers de autorização do site foram movidos para o schema privado; as policies continuam referenciando os helpers.
 - `crm_cofre_ping()` permanece executável por `anon` e `service_role`, mas é SECURITY INVOKER e retorna apenas `ok`; o acesso anônimo foi mantido para o health-check.
 - O bucket `site-fotos` é público por finalidade de publicação, limitado a 5 MiB e JPEG/PNG/WebP. Escrita, alteração e exclusão exigem usuário autenticado com papel de editor/dono e pasta do site correspondente.
-- Botão **Salvar descrição** das fotos implementado no painel (PR #21). Ele grava o campo `alt`, usado para acessibilidade; não cria legenda visível ao público.
+- PR #21 implementou o salvamento de `alt`; PR #26 adicionou o campo `legenda` separado e o botão **Salvar textos** para gravar ambos. A legenda aparece no portfólio e no banner quando preenchida.
 - CI básico (PR #13), Turnstile FDS (PR #18), salvamento de descrição (PR #21) e helpers privados (PR #24) têm execuções GitHub Actions consultadas com conclusão SUCCESS.
 
 ### Pendências confirmadas ou decisões necessárias
 
 1. **MFA obrigatório:** a função `private.site_2fa_ok()` libera contas sem fator MFA verificado. Definir se dono/administradores devem ser obrigados a usar TOTP e preparar recuperação antes de alterar.
-2. **Legenda visível nas fotos:** se o texto digitado deve aparecer junto da imagem no site, falta campo próprio e renderização pública. O botão atual salva somente `alt`.
+2. **Legenda visível nas fotos:** concluída pela PR #26, já mesclada. O painel salva `alt` e `legenda` separadamente; o site exibe a legenda quando preenchida.
 3. **Cabeçalhos HTTP e CSP:** a verificação externa de 14/12/2026 confirmou HSTS (`max-age=31556952`), mas não encontrou CSP como cabeçalho HTTP, X-Frame-Options, X-Content-Type-Options, Referrer-Policy ou Permissions-Policy. Na branch deste PR, todas as 13 páginas HTML com `<head>` agora possuem CSP via meta tag; os dois arquivos simples de verificação do Google, sem estrutura `<head>`, foram preservados. As políticas consideram estilos inline, recursos locais e Supabase. Foi criado teste automatizado de cobertura e workflow próprio; os testes de cobertura CSP, sintaxe/qualidade e formulário anti-robô concluíram SUCCESS no commit mais recente desta branch. **Cabeçalhos HTTP continuam pendentes:** a zona `fortalezadigitalsecurity.com.br` consultada na Cloudflare aparece com status `pending`; não foi criada regra, não houve alteração de DNS e não há confirmação de que o tráfego passe pela Cloudflare. Quando a zona estiver ativa e o proxy confirmado, aplicar cabeçalhos de resposta específicos por domínio: CSP FDS permitindo scripts locais, Supabase e o Worker de licenças; X-Frame-Options `DENY`; X-Content-Type-Options `nosniff`; Referrer-Policy `strict-origin-when-cross-origin`; Permissions-Policy restringindo câmera, microfone, geolocalização e pagamentos. Manter o HSTS atual, sem preload ou ampliação de escopo nesta etapa. TLS 1.3 válido; HTTP redireciona com 301 para HTTPS. Certificado FDS vence em 27/01/2027 e Move em 10/02/2027 (datas verificadas em 14/12/2026).
    **Configuração preparada para o cabeçalho HTTP CSP FDS (ainda não aplicada):**
    ```
@@ -464,10 +464,9 @@ A mudança permanece apenas como proposta. Não foram revogados privilégios no 
 - Limitação: os testes validam a proposta SQL contra a fixture isolada; não substituem teste de integração em ambiente Supabase de desenvolvimento nem autorizam aplicação em produção.
 
 
-## Legendas visíveis das fotos — implementação em revisão
+## Legendas visíveis das fotos — concluído
 
-- Foi preparada uma coluna `legenda` separada de `alt`, com limite de 300 caracteres.
-- O painel terá campos independentes para descrição acessível e legenda visível, salvos pelo botão **Salvar textos**.
-- A legenda será exibida junto da foto nas áreas públicas de galeria/portfólio e no banner quando preenchida.
-- A migração SQL está versionada no repositório Fortaleza Move porque os dois sites usam o mesmo projeto Supabase. Ela ainda **não foi aplicada** no banco de produção.
-- A alteração está em branch/PR para revisão. Não houve publicação nem alteração de dados existentes.
+- PR #26 mesclada: o painel salva separadamente a descrição acessível `alt` e a legenda visual `legenda`, pelo botão **Salvar textos**.
+- A legenda é exibida no portfólio e no banner quando preenchida.
+- A coluna `public.site_fotos.legenda` está criada no Supabase, com limite de 300 caracteres.
+- A migração `20261214070000_add_site_fotos_legenda` está registrada no projeto compartilhado.
