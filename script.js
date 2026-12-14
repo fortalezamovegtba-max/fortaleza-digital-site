@@ -65,7 +65,12 @@
       t.split('*').forEach(function (parte, i) { if (parte) h.appendChild(i % 2 ? el('span', { class: 'accent', text: parte }) : document.createTextNode(parte)); });
     }
     var f = fotosDe('banner')[0];
-    if (f) { $('banner-img').src = f.url; $('banner-wrap').hidden = false; } else { $('banner-wrap').hidden = true; }
+    if (f) {
+      $('banner-img').src = f.url;
+      var legendaBanner = $('banner-legenda');
+      if (legendaBanner) { legendaBanner.textContent = f.legenda || ''; legendaBanner.hidden = !f.legenda; }
+      $('banner-wrap').hidden = false;
+    } else { $('banner-wrap').hidden = true; }
   }
 
   function aplicarServicos() {
