@@ -507,3 +507,9 @@ Esta seção prevalece sobre notas históricas anteriores quando houver divergê
 - CSP e Referrer-Policy em meta tags foram testadas. Cabeçalhos HTTP que o GitHub Pages não permite configurar continuam registrados como limitação técnica, não como tarefa para ativar proxy.
 - A proteção contra senhas comprometidas do Supabase Auth permanece adiada por decisão do responsável.
 - PR #14 é proposta antiga/superada; não mesclar.
+
+
+## Registro da documentação da matriz — 14/12/2026
+
+- FDS PR #44 mesclada com commit `688e28e1fb0d108c956b26b6388e4f3ec19b19f6`.
+- Testes, sintaxe JavaScript, cobertura CSP e Gitleaks concluíram SUCCESS.
