@@ -7,3 +7,5 @@
 2ec8e97a83f7ef8abd17236be0c305f0965965ae:admin.js:generic-api-key:3
 # Token de teste explicitamente inválido, usado somente na prontidão da Edge Function local.
 4d091a295537739a8a7d6ca05363d2ff73b45fc4:.github/workflows/admin-perfis-integration.yml:curl-auth-header:104
+# Placeholder de autenticação inválido, usado somente na prontidão local da Edge Function.
+5c5c56a07453334ea5867a392dbaf9753263e26b:.github/workflows/admin-perfis-integration.yml:curl-auth-header:124
