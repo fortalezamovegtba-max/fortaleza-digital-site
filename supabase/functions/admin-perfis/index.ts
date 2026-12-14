@@ -16,7 +16,26 @@ function chaveServidor(): string {
   } catch { /* usa a chave antiga */ }
   return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 }
+
 const SERVICE = chaveServidor();
+
+// getUser valida o JWT no Auth; leia o AAL diretamente do token validado.
+// getAuthenticatorAssuranceLevel depende de uma sessão persistida no cliente,
+// que esta Edge Function stateless não mantém.
+function nivelAalDoToken(token: string): string | null {
+  try {
+    const parte = token.split(".")[1];
+    if (!parte) return null;
+    const base64 = parte.replace(/-/g, "+").replace(/_/g, "/");
+    const preenchido = base64.padEnd(Math.ceil(base64.length / 4) * 4, "=");
+    const bytesBinarios = atob(preenchido);
+    const bytes = Uint8Array.from(bytesBinarios, (c) => c.charCodeAt(0));
+    const claims = JSON.parse(new TextDecoder().decode(bytes));
+    return typeof claims.aal === "string" ? claims.aal : null;
+  } catch {
+    return null;
+  }
+}
 
 function resposta(status: number, dados: Record<string, unknown>, origin: string) {
   const headers = new Headers({
@@ -76,13 +95,11 @@ Deno.serve(async (req: Request) => {
   if (authError || !authData.user) return resposta(401, { erro: "sessao" }, origin);
 
   // If the account enrolled a verified factor, require an AAL2 session for profile administration.
-  const [{ data: factors, error: factorsError }, { data: aal, error: aalError }] = await Promise.all([
-    userClient.auth.mfa.listFactors(),
-    userClient.auth.mfa.getAuthenticatorAssuranceLevel(),
-  ]);
-  if (factorsError || aalError) return resposta(503, { erro: "verificacao" }, origin);
+  const { data: factors, error: factorsError } = await userClient.auth.mfa.listFactors();
+  if (factorsError) return resposta(503, { erro: "verificacao" }, origin);
   const hasVerifiedTotp = (factors?.totp ?? []).some((f) => f.status === "verified");
-  if (hasVerifiedTotp && aal?.currentLevel !== "aal2") return resposta(403, { erro: "mfa" }, origin);
+  const nivelAal = nivelAalDoToken(token);
+  if (hasVerifiedTotp && nivelAal !== "aal2") return resposta(403, { erro: "mfa" }, origin);
 
   const callerId = authData.user.id;
   const { data: caller, error: callerError } = await admin
