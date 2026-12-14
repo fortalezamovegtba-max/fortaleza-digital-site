@@ -121,7 +121,7 @@
       var destino;
       try {
         destino = new URL(C.siteUrl);
-        if (destino.protocol !== "https:" || destino.hostname !== window.location.hostname && C.site !== "move") {
+        if (destino.protocol !== "https:" || destino.origin !== "https://fortalezadigitalsecurity.com.br") {
           estadoPrevia.textContent = "Endereço oficial da prévia inválido.";
           return;
         }
