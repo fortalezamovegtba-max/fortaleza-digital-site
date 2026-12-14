@@ -70,8 +70,6 @@ jobs:
           [studio]
           port = 55423
 
-          [inbucket]
-          port = 55424
           EOF
 
       - name: Iniciar serviços locais do Supabase
