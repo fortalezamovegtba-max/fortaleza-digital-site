@@ -484,13 +484,14 @@ A mudança permanece apenas como proposta. Não foram revogados privilégios no 
 Esta seção prevalece sobre notas históricas anteriores quando houver divergência.
 
 ### Atualizações confirmadas
+- Auditoria de acesso administrativo: PR #38 mesclada; falhas/níveis MFA inválidos agora bloqueiam a entrada no painel. Testes automatizados passaram. Detalhes e pendências em `docs/estado-acesso-administrativo.md`.
 - PR #33: correção do reposicionamento da seção Contato/iframe Turnstile mesclada. Teste específico, verificações gerais, CSP e Gitleaks passaram.
 - PR #34: documentação de cabeçalhos e Turnstile atualizada e mesclada.
 - O formulário FDS já teve teste ponta a ponta informado pelo responsável: Turnstile, envio, Edge Function, Supabase e painel.
 - PRs #15, #16, #20, #22, #23 e #24 registram correções de MFA pendente, limite de envios, RPCs antigas, privilégios de site_leads, função de health-check e helpers RLS. Não reabrir tarefas já resolvidas por essas alterações.
 
 ### Pendências reais
-1. Teste funcional de login/MFA no painel: conta sem fator, conta com TOTP, recuperação e troca de aparelho. Antes de exigir MFA para todos, definir a política e a recuperação.
+1. Acesso administrativo: a correção de falha fechada na consulta MFA foi mesclada (ver `docs/estado-acesso-administrativo.md`). Permanecem pendentes o teste real de login/TOTP, a decisão sobre MFA obrigatório para proprietários, um método de recuperação/segundo fator de reserva e a conferência das configurações hospedadas de sessão e limites do Auth.
 2. **Backup das imagens — decisão registrada:** não implementar backup dos bytes do Storage; o responsável mantém cópias locais das imagens originais. A decisão está documentada e não é uma pendência.
 3. Planejar migração da chave pública Supabase legada para publishable, coordenada com Move e demais clientes do projeto compartilhado.
 4. Revisar o desenho do schema `cofre`; as consultas anteriores não indicaram acesso direto por anon/authenticated. Não tratar o aviso de RLS sem policy como exposição confirmada.
