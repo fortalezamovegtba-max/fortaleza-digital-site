@@ -58,7 +58,12 @@ jobs:
           SUPABASE_TELEMETRY_DISABLED: "1"
         run: |
           supabase start -x studio,logflare,vector,imgproxy
-          supabase status --env >> "$GITHUB_ENV"
+          supabase status -o env \
+            --override-name api.url=API_URL \
+            --override-name db.url=DB_URL \
+            --override-name auth.publishable_key=PUBLISHABLE_KEY \
+            --override-name auth.secret_key=SECRET_KEY \
+            >> "$GITHUB_ENV"
 
       - name: Instalar cliente PostgreSQL
         run: |
@@ -87,7 +92,7 @@ jobs:
           test -n "$ANON_KEY"
           test -n "$SERVICE_ROLE_KEY"
           cat > .env.test <<EOF
-          SUPABASE_URL=$API_URL
+          SUPABASE_URL=http://kong:8000
           SUPABASE_ANON_KEY=$ANON_KEY
           SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY
           EOF
