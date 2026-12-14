@@ -98,31 +98,21 @@ jobs:
         working-directory: /tmp/supabase-ci
         run: |
           set -euo pipefail
-          API_URL="${API_URL:-http://127.0.0.1:54321}"
-          ANON_KEY="${ANON_KEY:-${PUBLISHABLE_KEY:-}}"
-          SERVICE_ROLE_KEY="${SERVICE_ROLE_KEY:-${SECRET_KEY:-}}"
-          test -n "$ANON_KEY"
-          test -n "$SERVICE_ROLE_KEY"
-          cat > .env.test <<EOF
-          SUPABASE_URL=http://127.0.0.1:54321
-          SUPABASE_ANON_KEY=$ANON_KEY
-          SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY
-          EOF
-          supabase functions serve admin-perfis --env-file .env.test > /tmp/admin-perfis-edge.log 2>&1 &
+          supabase functions serve admin-perfis > /tmp/admin-perfis-edge.log 2>&1 &
           echo $! > /tmp/admin-perfis-edge.pid
-          for tentativa in $(seq 1 30); do
-            codigo=$(curl --silent --output /dev/null --write-out "%{http_code}" \
-              -H "Origin: https://fortalezadigitalsecurity.com.br" \
-              -H "apikey: $ANON_KEY" \
-              -H "Authorization: Bearer invalid-test-token" \
-              "$API_URL/functions/v1/admin-perfis" || true)
-            if [ "$codigo" = "401" ] || [ "$codigo" = "403" ] || [ "$codigo" = "405" ]; then
-              exit 0
-            fi
-            sleep 2
-          done
-          cat /tmp/admin-perfis-edge.log
-          exit 1
+          sleep 10
+          codigo=$(curl --silent --connect-timeout 3 --max-time 5 \
+            --output /tmp/admin-perfis-resposta.txt --write-out "%{http_code}" \
+            -H "Origin: https://fortalezadigitalsecurity.com.br" \
+            -H "apikey: $ANON_KEY" \
+            -H "Authorization: Bearer invalid-test-token" \
+            "$API_URL/functions/v1/admin-perfis" || true)
+          echo "Resposta de prontidão da Edge Function: HTTP $codigo"
+          cat /tmp/admin-perfis-resposta.txt || true
+          if [ "$codigo" != "401" ] && [ "$codigo" != "403" ] && [ "$codigo" != "405" ]; then
+            cat /tmp/admin-perfis-edge.log
+            exit 1
+          fi
 
       - name: Testar permissões simuladas da interface FDS
         run: node --test tests/painel/*.test.mjs
