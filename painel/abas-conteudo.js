@@ -35,19 +35,22 @@
         }
         alt.addEventListener("input", atualizarBotaoTextos);
         legenda.addEventListener("input", atualizarBotaoTextos);
-        salvarAlt.addEventListener("click", PN.ocupado(salvarAlt, async function () {
+        salvarAlt.addEventListener("click", async function () {
+          if (salvarAlt.disabled) return;
+          if (!navigator.onLine) { PN.toast("Sem internet. Nada foi salvo.", "erro"); return; }
+          salvarAlt.disabled = true;
           var descricao = alt.value.trim().slice(0, 200);
           var textoLegenda = legenda.value.trim().slice(0, 300);
           try {
             ok(await sb.from("site_fotos").update({ alt: descricao, legenda: textoLegenda }).eq("id", f.id));
             f.alt = descricao;
             f.legenda = textoLegenda;
-            salvarAlt.disabled = true;
             PN.aviso(msgAlt, "ok", "Descrição e legenda salvas.");
           } catch (e) {
+            salvarAlt.disabled = false;
             PN.aviso(msgAlt, "erro", PN.erroTxt(e, "Não foi possível salvar os textos da foto."));
           }
-        }));
+        });
         var bs = somenteLeitura() ? null : h("div", { class: "foto-botoes" },
           h("button", { type: "button", class: "btn mini", text: "←", "aria-label": "Mover para antes", disabled: i === 0, onclick: function (e) { mover(i, -1, e.currentTarget); } }),
           h("button", { type: "button", class: "btn mini", text: "→", "aria-label": "Mover para depois", disabled: i === lista.length - 1, onclick: function (e) { mover(i, 1, e.currentTarget); } }),
