@@ -104,7 +104,7 @@ jobs:
           test -n "$ANON_KEY"
           test -n "$SERVICE_ROLE_KEY"
           cat > .env.test <<EOF
-          SUPABASE_URL=http://kong:8000
+          SUPABASE_URL=http://127.0.0.1:54321
           SUPABASE_ANON_KEY=$ANON_KEY
           SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY
           EOF
@@ -113,6 +113,8 @@ jobs:
           for tentativa in $(seq 1 60); do
             codigo=$(curl --silent --output /dev/null --write-out "%{http_code}" \
               -H "Origin: https://fortalezadigitalsecurity.com.br" \
+              -H "apikey: $ANON_KEY" \
+              -H "Authorization: Bearer invalid-test-token" \
               "$API_URL/functions/v1/admin-perfis" || true)
             if [ "$codigo" = "401" ] || [ "$codigo" = "403" ] || [ "$codigo" = "405" ]; then
               exit 0
