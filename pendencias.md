@@ -522,3 +522,13 @@ Esta seção prevalece sobre notas históricas anteriores quando houver divergê
 - Painel dos dois sites recebeu gerenciamento de perfis: convite de editor/leitor, alteração de papel e revogação de acesso. O perfil do próprio dono não pode ser alterado pela interface nem pela função.
 - Convite pode criar conta nova ou associar conta Auth existente. Revogar não exclui a conta Auth nem altera o perfil no outro site.
 - Concluído: FDS PR #46 mesclada (`1310350d114aebeb31f2cb7c9295ccf3603a504b`) e Move PR #36 mesclada (`c4c392133859d6034cd93c1465c2e8e44c4ab9e9`); CI aprovada e publicação dos painéis confirmada. A integração de perfis foi aprovada no Auth local, com convites capturados pelo Mailpit. A entrega SMTP em produção permanece sem teste; nenhuma conta real foi criada ou alterada.
+
+
+## Regra permanente de auditoria: somente recursos gratuitos
+
+- As auditorias, correções e recomendações devem priorizar exclusivamente recursos disponíveis sem custo adicional nos planos e serviços já utilizados.
+- Não propor como pendência, requisito, recomendação de implementação ou critério de aprovação qualquer recurso que exija upgrade de plano, assinatura, licença paga, contratação adicional ou cobrança por uso.
+- Quando uma ferramenta ou plataforma oferecer determinado controle apenas em plano pago, registrar como **fora do escopo por custo**, não como vulnerabilidade pendente, falha de segurança ou bloqueio para concluir a auditoria.
+- Antes de recomendar uma configuração, integração ou ferramenta, verificar se ela está disponível gratuitamente no plano atual. Se houver dúvida sobre cobrança, não ativar nem contratar: apresentar a limitação e aguardar decisão explícita.
+- Não criar custos, habilitar avaliações pagas, migrar para planos superiores ou consumir serviços tarifados sem autorização expressa do responsável.
+- Esta regra vale para os dois sites e deve ser aplicada também nas próximas auditorias dos demais projetos.
