@@ -177,3 +177,14 @@ Resultado da execução de integração — SUCCESS:
 - O workflow encerrou os containers locais e descartou todos os dados fictícios com sucesso.
 
 A correção foi mesclada na PR #48 e implantada no Supabase em 14/12/2026. A função `admin-perfis` está **ACTIVE, versão 5, verify_jwt=true**, confirmado pela listagem de Edge Functions. Nenhum usuário, perfil ou fator MFA de produção foi criado ou alterado durante os testes. Não foi feito login com conta real de produção após o deploy.
+
+## Prévia do site na tela inicial — 14/12/2026
+
+- FDS PR #51 foi mesclada após todas as verificações obrigatórias do GitHub Actions concluírem SUCCESS. Merge commit: `e7fcd4c40e4d965b58dd408d12b74d755fe6f9e5`.
+- A tela Início do painel passa a incluir a seção “Prévia do site”, abaixo dos indicadores e do cartão de backup, com botão “Atualizar prévia”.
+- A prévia carrega a página pública configurada em `painel/config.js`, usa HTTPS e valida que o destino pertence à mesma origem do painel.
+- O iframe usa sandbox sem permissão de mesma origem, formulários ou navegação. É uma visualização isolada; interações, links e formulários ficam bloqueados. Conteúdo dinâmico que dependa de armazenamento do navegador ou de chamadas externas pode exigir ajuste após o teste real.
+- A política CSP do painel permite frames somente da própria origem (`frame-src 'self'`).
+- A alteração equivalente da Move foi mesclada no PR #40, merge commit `31768d9c0190d24dbed27ebdd3d2d002b16ef738`.
+- Verificações do PR FDS: verificações básicas, auditoria de segredos, cobertura CSP, testes anti-robô, administração de perfis e integração isolada de acesso administrativo concluíram SUCCESS.
+- A validação visual em Chrome nos dois painéis permanece pendente com o proprietário. Até essa conferência, a publicação do código está concluída, mas o funcionamento visual da prévia não está certificado em navegador real.
