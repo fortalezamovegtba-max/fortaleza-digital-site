@@ -9,12 +9,12 @@ const api = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
 
 test('Turnstile é carregado sob demanda fora da prévia isolada', () => {
   assert.ok(head, 'head do documento não encontrado');
-  assert.match(head, /<link\\s+rel="preconnect"\\s+href="https:\\/\\/challenges\\.cloudflare\\.com"\\s+crossorigin>/i);
-  assert.match(head, /<link\\s+rel="dns-prefetch"\\s+href="\\/\\/challenges\\.cloudflare\\.com">/i);
-  assert.doesNotMatch(head, /challenges\\.cloudflare\\.com\\/turnstile\\/v0\\/api\\.js/);
-  assert.match(antibot, /painel-preview/);
-  assert.match(antibot, /s\\.src = 'https:\\/\\/challenges\\.cloudflare\\.com\\/turnstile\\/v0\\/api\\.js/);
-  assert.match(antibot, /s\\.async = true/);
+  assert.ok(head.includes('<link rel="preconnect" href="https://challenges.cloudflare.com" crossorigin>'));
+  assert.ok(head.includes('<link rel="dns-prefetch" href="//challenges.cloudflare.com">'));
+  assert.equal(head.includes(api), false, 'a API não deve ser carregada diretamente no HTML');
+  assert.ok(antibot.includes("painel-preview"));
+  assert.ok(antibot.includes("s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'"));
+  assert.ok(antibot.includes("s.async = true"));
 });
 test('scripts locais mantêm a ordem de dependência e defer dentro do head', () => {
   const nomes = ["supabase.js","config.js","whatsapp.js","turnstile-contato.js","script.js"];
