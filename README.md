@@ -1,0 +1,42 @@
+# Fortaleza Digital Security — site
+
+Site institucional da Fortaleza Digital Security, publicado em https://fortalezadigitalsecurity.com.br.
+
+## Estrutura
+
+- Site público: páginas e arquivos estáticos na raiz do repositório.
+- Painel administrativo: diretório `painel/`.
+- Cartão digital: diretório `cartao/`.
+- Backend de conteúdo e contatos: Supabase `xefeimjmvofeujcqlnuv`, compartilhado com o site Fortaleza Move.
+- Banco PostgreSQL 17.11; tabelas públicas com RLS.
+
+## Formulário de contato
+
+O formulário público usa a Edge Function `contato-publico`, atualmente ACTIVE (versão 5). A função valida o Turnstile no servidor, restringe origem/hostname/ação, valida os campos e grava o lead com credencial de servidor. O navegador não faz INSERT direto em `site_leads`.
+
+O responsável informou que cadastrou o segredo do Turnstile e enviou um formulário de teste. O valor do segredo não é armazenado neste repositório nem deve ser publicado.
+
+## Segurança confirmada
+
+- RLS ativo nas tabelas de conteúdo e contatos.
+- Visitantes anônimos só leem conteúdo publicado.
+- `anon` não tem acesso direto a `site_leads`; a gravação é feita pela Edge Function.
+- O painel autenticado pode atualizar somente `site_leads.lida`, além das operações permitidas pelas policies.
+- O limite de contatos usa bloqueio transacional por site: 20 envios em 10 minutos e 200 em 24 horas.
+- Helpers de autorização ficam no schema privado.
+- As RPCs antigas de snapshot do cofre não são executáveis por `anon` nem `authenticated`.
+- O bucket `site-fotos` é público para imagens destinadas ao site; não armazenar documentos ou arquivos privados nele.
+
+## Testes
+
+- PR #13: verificações básicas de sintaxe e diff — aprovado.
+- PR #18: testes anti-robô, verificações do site e Gitleaks — aprovados.
+- PR #21: testes do painel e formulário — aprovados.
+- PR #24: verificações básicas e testes anti-robô — aprovados.
+
+## Documentação e pendências
+
+Consulte [pendencias.md](pendencias.md) para o estado detalhado, evidências, decisões pendentes e histórico. O [CHANGELOG.md](CHANGELOG.md) registra as principais alterações concluídas.
+
+**Atenção:** o campo de descrição salvo pelo painel é o atributo acessível `alt`; uma legenda visível junto da foto ainda não foi implementada. A proteção contra senhas vazadas do Supabase Auth também continua desativada e a obrigatoriedade de MFA ainda depende de decisão.
+
