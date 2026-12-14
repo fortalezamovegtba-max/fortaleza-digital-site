@@ -1,8 +1,57 @@
 # Pendências — Fortaleza Digital Security
 
-> Registro técnico contínuo. Atualizado em 2026-12-13.
-> Escopo desta rodada: auditoria inicial do site público e do projeto Supabase associado.
-> Ambiente: produção consultada somente para leitura. Nenhuma alteração de banco, autenticação, DNS ou publicação foi executada nesta rodada.
+> Situação consolidada em 14/12/2026. A seção **Situação atual** abaixo prevalece sobre anotações históricas posteriores, que foram mantidas para preservar o histórico da auditoria.
+> Auditoria da branch `main` no commit `46d768713da4d6736116eb8386d3b738401ccd8b`, com consultas somente de leitura ao Supabase `xefeimjmvofeujcqlnuv` (PostgreSQL 17.11).
+
+## Situação atual — 14/12/2026
+
+### Concluído e verificado
+
+- Supabase ativo e saudável; migrações de produção listadas até `20261214002954_site_restaurar_private_helper`.
+- Tabelas públicas do site com RLS habilitado. A leitura anônima de fotos e itens está limitada a registros com `live = true`; posts públicos dependem de `publicado = true`.
+- Formulários FDS e Move usam funções Edge separadas. `contato-publico` está ACTIVE (versão 5) e `contato-publico-move` está ACTIVE (versão 3). O responsável informou que cadastrou o segredo Turnstile e enviou um formulário de teste. Nenhum valor de segredo foi lido.
+- `site_leads`: RLS ativo; `anon` não tem acesso direto à tabela; `authenticated` pode ler/excluir conforme RLS e atualizar somente a coluna `lida`; a gravação do formulário usa `service_role` dentro da Edge Function.
+- O trigger `site_leads_freio` usa advisory transaction lock por site e mantém os limites de 20 envios/10 minutos e 200/24 horas. A coluna `criado_em` tem default `now()`; as Edge Functions não recebem nem enviam esse campo.
+- As duas RPCs antigas de snapshot `crm_snapshot_assumir` e `crm_snapshot_gravar` só permitem EXECUTE a `service_role` e `postgres`. Os helpers de autorização do site foram movidos para o schema privado; as policies continuam referenciando os helpers.
+- `crm_cofre_ping()` permanece executável por `anon` e `service_role`, mas é SECURITY INVOKER e retorna apenas `ok`; o acesso anônimo foi mantido para o health-check.
+- O bucket `site-fotos` é público por finalidade de publicação, limitado a 5 MiB e JPEG/PNG/WebP. Escrita, alteração e exclusão exigem usuário autenticado com papel de editor/dono e pasta do site correspondente.
+- Botão **Salvar descrição** das fotos implementado no painel (PR #21). Ele grava o campo `alt`, usado para acessibilidade; não cria legenda visível ao público.
+- CI básico (PR #13), Turnstile FDS (PR #18), salvamento de descrição (PR #21) e helpers privados (PR #24) têm execuções GitHub Actions consultadas com conclusão SUCCESS.
+
+### Pendências confirmadas ou decisões necessárias
+
+1. **Proteção contra senhas vazadas:** o Supabase Auth ainda informa `Leaked Password Protection Disabled`. Habilitar exige autorização e teste dos fluxos de cadastro, troca e recuperação.
+2. **MFA obrigatório:** a função `private.site_2fa_ok()` libera contas sem fator MFA verificado. Definir se dono/administradores devem ser obrigados a usar TOTP e preparar recuperação antes de alterar.
+3. **Legenda visível nas fotos:** se o texto digitado deve aparecer junto da imagem no site, falta campo próprio e renderização pública. O botão atual salva somente `alt`.
+4. **Cabeçalhos HTTP:** CSP e demais cabeçalhos da resposta servida nos domínios ainda precisam de conferência externa; a auditoria do banco e do código não comprova os cabeçalhos reais.
+5. **Backup e restauração:** o backup do painel registra conteúdo/metadados e URLs, não os bytes das imagens do Storage. Testar plano de restauração e retenção dos objetos separadamente.
+6. **Chave pública Supabase:** o frontend ainda usa a chave pública legada `anon`. Planejar migração para chave publishable coordenada entre os dois sites e demais clientes do projeto compartilhado; a chave pública não é segredo.
+7. **Cofre:** o advisor informa que `cofre.acesso` não tem chave primária e que as três tabelas do schema `cofre` não têm policies. A consulta confirmou RLS ativo e grants apenas para `postgres`; não há evidência de exposição direta a `anon`/ `authenticated`. Tratar como revisão de desenho, não como falha pública confirmada.
+8. **DNS e domínio:** não foram alterados nem auditados nesta rodada; manter como trilha separada, sem bloquear as demais correções.
+
+### Pull requests — estado correto
+
+- **PR #12:** documentação desta auditoria; permanece aberta para revisão.
+- **PR #13:** CI básico; mesclada e validada.
+- **PR #14:** proposta antiga de INSERT direto para `anon`; está superada pelas PRs #16 e #22. **Não mesclar.** A PR #22 confirma que a abordagem antiga reabriria INSERT direto e não corresponde ao fluxo Turnstile atual.
+- **PR #17:** permanece Draft. O CRM usa outro projeto Supabase; não usar o banco do site para implementar gravação do CRM.
+- **PR #18:** Turnstile FDS; mesclada. Testes automatizados passaram; o responsável também informou teste manual do formulário.
+- **PR #20:** RPCs antigas de snapshot restringidas; mesclada e conferida no banco.
+- **PR #21:** botão de salvar descrição acessível das fotos; mesclada.
+- **PR #22:** privilégios mínimos de `site_leads`; mesclada e conferida no banco.
+- **PR #24:** helpers RLS movidos para schema privado; mesclada e conferida no banco.
+- **PR #2:** permanece aberta, mas a proposta menciona o painel/Firestore antigo. A arquitetura atual é Supabase; não mesclar sem reavaliar o código e a finalidade.
+  
+### Limites desta auditoria
+
+- Consultas Supabase desta atualização foram somente leitura. Nenhuma migração, grant, policy, dado, segredo, DNS ou configuração de autenticação foi alterada.
+- As funções Edge estão ativas; o teste manual do formulário foi informado pelo responsável, não reproduzido nesta auditoria.
+- Os testes de CI citados são os dos commits/PRs identificados; não equivalem a teste completo de todos os fluxos em aparelho real.
+- Não foram executados testes de login/MFA, restauração do Storage ou auditoria externa de cabeçalhos HTTP.
+
+---
+
+## Histórico da auditoria anterior
 
 ## Regras obrigatórias de trabalho
 
