@@ -224,8 +224,14 @@
   async function depoisDoLogin() {
     var u = (await sb.auth.getUser()).data.user;
     if (!u) return mostrarLogin();
-    var a = (await sb.auth.mfa.getAuthenticatorAssuranceLevel()).data;
-    if (a && a.nextLevel === "aal2" && a.currentLevel !== "aal2") { tela("codigo"); $("codigo").value = ""; $("codigo").focus(); return; }
+    var resultadoAal = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (resultadoAal.error) throw resultadoAal.error;
+    var a = resultadoAal.data;
+    if (!a || (a.currentLevel !== "aal1" && a.currentLevel !== "aal2") ||
+        (a.nextLevel !== "aal1" && a.nextLevel !== "aal2")) {
+      throw new Error("Não foi possível confirmar o nível de autenticação da conta.");
+    }
+    if (a.nextLevel === "aal2" && a.currentLevel !== "aal2") { tela("codigo"); $("codigo").value = ""; $("codigo").focus(); return; }
     var p = await sb.from("site_perfis").select("papel").eq("site", C.site).eq("user_id", u.id).maybeSingle();
     if (p.error || !p.data) { PN.e = { papel: "", uid: u.id, email: u.email || "" }; tela("semacesso"); return; }
     PN.e = { papel: p.data.papel, uid: u.id, email: u.email || "" };
