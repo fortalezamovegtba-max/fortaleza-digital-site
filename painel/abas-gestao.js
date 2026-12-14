@@ -27,9 +27,10 @@
     el.appendChild(h("h2", { text: "Olá!" }));
     el.appendChild(h("p", { text: "Você entrou como " + papel + " no painel da " + C.nome + "." }));
     var cards = h("div", { class: "cartoes" }); el.appendChild(cards);
-    var novos = await contar("site_leads", { lida: false });
+    var podeContatos = PN.podeVerContatos();
+    var novos = podeContatos ? await contar("site_leads", { lida: false }) : 0;
     var ult = ok(await sb.from("site_historico").select("em,por,tabela,acao").eq("site", C.site).order("em", { ascending: false }).limit(1));
-    cards.appendChild(h("button", { type: "button", class: "cartao", onclick: function () { document.getElementById("aba-contatos").click(); } }, h("strong", { text: String(novos) }), h("span", { text: novos === 1 ? "contato novo" : "contatos novos" })));
+    if (podeContatos) cards.appendChild(h("button", { type: "button", class: "cartao", onclick: function () { document.getElementById("aba-contatos").click(); } }, h("strong", { text: String(novos) }), h("span", { text: novos === 1 ? "contato novo" : "contatos novos" })));
     if (C.posts) cards.appendChild(h("div", { class: "cartao" }, h("strong", { text: String(await contar("site_posts", { publicado: true })) }), h("span", { text: "publicações no ar" })));
     cards.appendChild(h("div", { class: "cartao" }, h("strong", { text: ult && ult.length ? PN.quando(ult[0].em) : "—" }), h("span", { text: "última alteração" })));
     if (C.siteUrl) el.appendChild(h("p", {}, h("a", { class: "btn", href: C.siteUrl, target: "_blank", rel: "noopener", text: "Abrir o site" })));
@@ -61,7 +62,8 @@
       });
       caixa.appendChild(h("div", { class: "linha-botoes esq" }, bRest, arq));
     }
-    caixa.appendChild(msg); el.appendChild(caixa);
+    caixa.appendChild(msg);
+    if (PN.ehDono()) el.appendChild(caixa);
   } });
 
   /* ---------- Contatos recebidos ---------- */
@@ -73,7 +75,7 @@
     if (/^55\d{10,11}$/.test(d)) return { href: "https://wa.me/" + d, rotulo: "Responder no WhatsApp" };
     return null;
   }
-  PN.aba({ id: "contatos", rotulo: "Contatos", ordem: 60, selo: function () { return contar("site_leads", { lida: false }); }, montar: async function (el) {
+  PN.aba({ id: "contatos", rotulo: "Contatos", ordem: 60, visivel: function () { return PN.podeVerContatos(); }, selo: function () { return contar("site_leads", { lida: false }); }, montar: async function (el) {
     el.appendChild(h("h2", { text: "Pedidos de contato" }));
     el.appendChild(h("p", { class: "dica", text: "Quem preenche o formulário do site aparece aqui." }));
     var soNovos = false, caixa = h("div", { class: "lista" });
@@ -139,7 +141,8 @@
     var caixa = h("div", { class: "lista" }); el.appendChild(caixa);
     if (!rs.length) caixa.appendChild(h("p", { class: "vazio", text: "Ainda não há alterações." }));
     rs.forEach(function (r) {
-      var podeDesfazer = !somenteLeitura() && PK[r.tabela] && !(r.tabela === "site_settings" && r.acao !== "UPDATE") && (r.acao === "INSERT" ? true : !!r.antes);
+      var podeDesfazer = !!PK[r.tabela] && !(r.tabela === "site_settings" && r.acao !== "UPDATE") && !!r.antes &&
+        (r.acao === "UPDATE" ? PN.podeEditar() : PN.podeApagar());
       var b = podeDesfazer ? h("button", { type: "button", class: "btn mini", text: "Desfazer" }) : null;
       if (b) b.addEventListener("click", PN.ocupado(b, async function () {
         if (!(await PN.confirmar("Desfazer: " + descricao(r) + "?", "Desfazer", false))) return;
