@@ -28,6 +28,8 @@ Permanecem como limitações técnicas do GitHub Pages:
 
 Não ativar proxy, não alterar DNS e não aplicar regras na VPS como parte desta auditoria. Qualquer mudança futura na infraestrutura exige decisão e autorização separadas.
 
+- Atualização documental desta rodada integrada pela PR #36, mesclada em 14/12/2026.
+
 ## Validação
 
 Os testes automatizados verificam a política Referrer-Policy, a CSP e o comportamento de reorganização das seções sem mover a seção Contato. A aprovação automatizada não substitui o teste funcional do Turnstile real no site publicado.
