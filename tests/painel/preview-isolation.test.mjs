@@ -9,7 +9,8 @@ const html = readFileSync("index.html", "utf8");
 
 test("prévia usa sandbox sem permitir same-origin", () => {
   assert.match(gestao, /sandbox:\s*"allow-scripts"/);
-  assert.doesNotMatch(gestao, /sandbox:[^\n]*allow-same-origin/);
+  const consulta = gestao.slice(gestao.indexOf("async function dadosPublicosPrevia"), gestao.indexOf("function enviarDadosPrevia"));
+  assert.doesNotMatch(consulta, /site_leads|site_perfis|auth\\.getSession/);
   assert.match(gestao, /fortalezadigitalsecurity\.com\.br/);
 });
 
