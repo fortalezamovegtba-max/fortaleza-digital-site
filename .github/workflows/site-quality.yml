@@ -50,6 +50,9 @@ jobs:
       - name: Testar carregamento antecipado do Turnstile
         run: node --test tests/security/turnstile-loading.test.mjs
 
+      - name: Testar prévia isolada do painel
+        run: node --test tests/painel/preview-isolation.test.mjs
+
       - name: Verificar espacos e conflitos no diff
         if: github.event_name == 'pull_request'
         env:

@@ -1,7 +1,7 @@
 // Service worker da Fortaleza Digital Security.
 // Estratégia: rede primeiro (o site sempre mostra a versão mais nova) e, sem internet, usa a cópia guardada.
 // Não guarda o painel administrativo, os APKs nem outros domínios (o banco de dados).
-var VERSAO = "fd-v6-antirobo";
+var VERSAO = "fd-v7-preview";
 var BASICO = ["./", "index.html", "style.css", "tema-move.css", "logo.png", "script.js", "whatsapp.js", "config.js", "turnstile-contato.js", "supabase.js", "icon-192.png"];
 
 self.addEventListener("install", function (e) {

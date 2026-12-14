@@ -2,6 +2,12 @@
 
 Site institucional da Fortaleza Digital Security, publicado em https://fortalezadigitalsecurity.com.br.
 
+## Prévia do site no painel
+
+A tela inicial do painel exibe uma prévia visual da página pública. O conteúdo é consultado pelo próprio painel com a chave pública e enviado ao quadro por `postMessage`, contendo somente textos, configurações, itens, fotos publicados (`live = true`) e, quando aplicável, publicações visíveis. A página incorporada permanece em `sandbox="allow-scripts"`, sem `allow-same-origin`, sem sessão administrativa e sem acesso ao armazenamento do painel.
+
+Na prévia, links e formulários ficam desativados. O Turnstile não é executado dentro do quadro; uma indicação informa que a verificação continua ativa no formulário público. O envio real permanece protegido pela validação obrigatória no servidor. O teste automatizado de isolamento fica em `tests/painel/preview-isolation.test.mjs`.
+
 ## Estrutura
 
 - Site público: páginas e arquivos estáticos na raiz do repositório.

@@ -2,6 +2,7 @@
 (function () {
   'use strict';
   var C = window.FD_CONFIG;
+  if (new URLSearchParams(location.search).get('painel-preview') === '1') return;
   if (!C || !C.TURNSTILE_SITE_KEY) return;
   var token = '', widget = null, carregando = false;
 

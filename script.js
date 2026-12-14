@@ -2,7 +2,8 @@
 (function () {
   'use strict';
   var C = window.FD_CONFIG, SITE = 'digital', CACHE = 'fd-dados-v3';
-  var sb = window.supabase ? window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY) : null;
+  var PREVIEW = new URLSearchParams(location.search).get('painel-preview') === '1';
+  var sb = !PREVIEW && window.supabase ? window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY) : null;
   var $ = function (id) { return document.getElementById(id); };
   var ordemPadrao = ['servicos', 'portfolio', 'aplicativos', 'equipe', 'contato'];
   var whatsLoja = '';
@@ -204,6 +205,13 @@
   // ---------- formulário de contato ----------
   function iniciarFormulario() {
     var form = $('form-contato'); if (!form) return;
+    if (PREVIEW) {
+      var widget = $('fc-turnstile'), enviar = $('fc-enviar');
+      if (widget) widget.textContent = 'Verificação Cloudflare ativa no site público. O desafio não é executado na prévia isolada.';
+      if (enviar) { enviar.disabled = true; enviar.textContent = 'Envio desativado na prévia'; }
+      form.querySelectorAll('input,textarea').forEach(function (campo) { campo.disabled = true; });
+      return;
+    }
     var ret = $('fc-retorno'), btn = $('fc-enviar'), enviando = false, espera = 0;
     function dizer(txt, erro) { ret.textContent = txt; ret.className = 'fc-retorno ' + (erro ? 'erro' : 'ok'); }
     form.addEventListener('submit', async function (e) {
@@ -230,11 +238,24 @@
     });
   }
 
-  var guardado = ler();
-  if (guardado && guardado.itens) { D = guardado; desenhar(); }
+  if (PREVIEW) {
+    window.addEventListener('message', function (ev) {
+      if (ev.source !== parent || !ev.data || ev.data.type !== 'fortaleza-preview-data' || ev.data.site !== SITE || !ev.data.dados) return;
+      D = ev.data.dados;
+      desenhar();
+      window.parent.postMessage({ type: 'fortaleza-preview-ready', site: SITE }, '*');
+    });
+    document.addEventListener('click', function (ev) {
+      var a = ev.target.closest && ev.target.closest('a');
+      if (a) { ev.preventDefault(); ev.stopImmediatePropagation(); }
+    }, true);
+  } else {
+    var guardado = ler();
+    if (guardado && guardado.itens) { D = guardado; desenhar(); }
+  }
   iniciarFormulario();
-  carregar();
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  if (!PREVIEW) carregar();
+  if (!PREVIEW && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
     window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { /* sem SW */ }); });
   }
 })();
