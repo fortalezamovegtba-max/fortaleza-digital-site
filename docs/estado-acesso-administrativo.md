@@ -51,7 +51,7 @@ Todos os testes de sintaxe, painel/MFA, segurança e Gitleaks executados nas PRs
 - Definir se o MFA será obrigatório para os proprietários. Antes disso, preparar e validar a recuperação ou um segundo fator de reserva.
 - Verificar no projeto Supabase a duração de sessão, os limites de tentativas do Auth e a política de expiração.
 - Considerar restringir também a leitura do próprio registro em `site_perfis` ao nível MFA exigido, como defesa adicional. A regra atual não permite, por si só, acessar dados administrativos.
-- Nenhuma alteração foi feita no banco, nos usuários, nos fatores MFA, nas chaves ou nas configurações do Supabase durante esta etapa.
+- Na etapa inicial, a inspeção do banco foi somente leitura. Na atualização posterior de 14/12/2026, foi aplicada apenas a migration de políticas RLS da matriz de papéis; nenhuma conta, perfil, fator MFA, chave ou conteúdo foi alterado.
 
 
 ## Registro da documentação
@@ -59,3 +59,38 @@ Todos os testes de sintaxe, painel/MFA, segurança e Gitleaks executados nas PRs
 - Correção funcional registrada: FDS PR #38, merge commit `fb5662989c7164298baf11d3e27d8babeb09d2ca`.
 - Documentação desta etapa: FDS PR #39, merge commit `00c12472c84089a71ccc6cb1959647b6bc242310`.
 - Testes e verificações da PR documental concluídos com sucesso.
+
+
+## Matriz de papéis aplicada — 14/12/2026
+
+A separação foi reforçada na interface e nas políticas RLS do Supabase compartilhado.
+
+| Papel | Permissões efetivas |
+|---|---|
+| Dono | Controle completo do próprio site; gerencia perfis; baixa/restaura backup; lê, atualiza e exclui contatos; exclui conteúdo e arquivos. |
+| Editor | Cria, edita, organiza e publica conteúdo; consulta contatos e marca como lidos/novos; não exclui fotos, itens, publicações, contatos ou arquivos do Storage. |
+| Leitor | Consulta conteúdo do painel e histórico; não altera nem exclui; não consulta contatos pessoais. |
+
+Detalhes importantes:
+- As operações são verificadas no banco por RLS; esconder botões na interface não é a única proteção.
+- A leitura de conteúdo pelo leitor inclui conteúdo não publicado/oculto e histórico do próprio site. Textos e configurações públicas continuam acessíveis conforme o desenho atual.
+- O editor continua podendo apagar uma substituição de texto (site_texts) ao limpar um campo, pois essa operação é usada pelo painel como edição/reset do texto padrão; não é uma exclusão de fotos, itens ou publicações.
+- A consulta de site_leads agora exige dono ou editor. Atualizar somente a coluna lida também exige esses papéis; excluir contato exige dono.
+- Exclusão de registros em site_fotos, site_itens e site_posts, além de exclusão de objetos no bucket site-fotos, exige dono.
+- O painel mostra a opção de backup somente ao dono; a RPC de restauração já exigia dono. A leitura normal do conteúdo continua disponível conforme o papel, portanto esconder o botão de exportação não substitui as políticas RLS.
+- Gestão de perfis continua exclusiva do dono. O trigger existente impede remover ou rebaixar o último dono do site.
+- As permissões continuam separadas por site (digital e move); o papel de um site não concede acesso ao outro.
+
+## Aplicação e validação da matriz
+
+- Migration Supabase 20261214120000_admin_roles_least_privilege aplicada ao projeto compartilhado em 14/12/2026.
+- FDS PR #41 mesclada; merge commit c5b8091d5b34516098c6b9f46c11bcba4d4d0526.
+- Move PR #32 mesclada; merge commit 2ab310d635cb7be6985891ec75e844ad646a98f7.
+- Testes automatizados de papéis, interface, políticas, sintaxe, segurança e Gitleaks concluíram SUCCESS nos dois repositórios.
+- A consulta de produção ainda mostra apenas um perfil de dono por site. Não existem perfis editor/leitor cadastrados; portanto, os testes desses papéis foram simulados e não substituem um login real com contas desses níveis.
+- Nenhuma conta, perfil, contato ou conteúdo foi criado, alterado ou excluído durante a aplicação. A alteração de produção ficou restrita às políticas RLS descritas acima.
+
+## Pendências desta etapa
+
+- Quando existirem contas reais de editor/leitor, validar login e operações permitidas/negadas em cada papel, sem usar contas de produção para testes destrutivos.
+- A decisão sobre MFA obrigatório, recuperação e configuração de sessão permanece pendente conforme as seções anteriores.
