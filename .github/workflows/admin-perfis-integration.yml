@@ -8,6 +8,7 @@ on:
       - "painel/**"
       - "tests/painel/**"
       - "tests/supabase/**"
+      - ".gitleaksignore"
       - ".github/workflows/admin-perfis-integration.yml"
   push:
     branches: [main]
