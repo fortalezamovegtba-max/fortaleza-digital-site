@@ -49,6 +49,7 @@ A proteção contra senhas vazadas do Supabase Auth foi adiada por decisão do r
 - **PR #21:** botão de salvar descrição acessível das fotos; mesclada.
 - **PR #22:** privilégios mínimos de `site_leads`; mesclada e conferida no banco.
 - **PR #24:** helpers RLS movidos para schema privado; mesclada e conferida no banco.
+- **PR #28:** carregamento antecipado do Cloudflare Turnstile; mesclada em 14/12/2026. Os dois workflows pós-merge concluíram SUCCESS. A confirmação do carregamento real no navegador/celular e da publicação final do host ainda não foi feita.
 - **PR #19 (Fortaleza Move):** documentação e cobertura CSP mescladas em 14/12/2026 (commit `eb6cb788`). Testes de segurança, Turnstile e Gitleaks concluíram SUCCESS.
 - **PR #2:** permanece aberta, mas a proposta menciona o painel/Firestore antigo. A arquitetura atual é Supabase; não mesclar sem reavaliar o código e a finalidade.
 
