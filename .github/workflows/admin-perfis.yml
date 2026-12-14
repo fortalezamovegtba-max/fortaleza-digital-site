@@ -24,7 +24,7 @@ jobs:
           node-version: "22"
       - name: Verificar sintaxe do painel
         run: node --check painel/abas-gestao.js
-      - name: Confirmar configuracao da Edge Function\n        run: grep -F 'targetId === callerId' supabase/functions/admin-perfis/index.ts\n      - name: Verificar controles essenciais
+      - name: Verificar controles essenciais
         run: |
           grep -F "pg_advisory_xact_lock" supabase/migrations/20261214152112_site_perfis_lock_last_owner_and_least_privilege.sql
           grep -F "targetId === callerId" supabase/functions/admin-perfis/index.ts
