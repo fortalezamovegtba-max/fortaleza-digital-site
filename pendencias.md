@@ -470,3 +470,28 @@ A mudança permanece apenas como proposta. Não foram revogados privilégios no 
 - A legenda é exibida no portfólio e no banner quando preenchida.
 - A coluna `public.site_fotos.legenda` está criada no Supabase, com limite de 300 caracteres.
 - A migração `20261214070000_add_site_fotos_legenda` está registrada no projeto compartilhado.
+
+
+## Consolidação da auditoria — 14/12/2026
+
+Esta seção prevalece sobre notas históricas anteriores quando houver divergência.
+
+### Atualizações confirmadas
+- PR #33: correção do reposicionamento da seção Contato/iframe Turnstile mesclada. Teste específico, verificações gerais, CSP e Gitleaks passaram.
+- PR #34: documentação de cabeçalhos e Turnstile atualizada e mesclada.
+- O formulário FDS já teve teste ponta a ponta informado pelo responsável: Turnstile, envio, Edge Function, Supabase e painel.
+- PRs #15, #16, #20, #22, #23 e #24 registram correções de MFA pendente, limite de envios, RPCs antigas, privilégios de site_leads, função de health-check e helpers RLS. Não reabrir tarefas já resolvidas por essas alterações.
+
+### Pendências reais
+1. Teste funcional de login/MFA no painel: conta sem fator, conta com TOTP, recuperação e troca de aparelho. Antes de exigir MFA para todos, definir a política e a recuperação.
+2. Testar restauração do Storage: o backup do painel contém metadados e URLs, não os bytes das imagens.
+3. Planejar migração da chave pública Supabase legada para publishable, coordenada com Move e demais clientes do projeto compartilhado.
+4. Revisar o desenho do schema `cofre`; as consultas anteriores não indicaram acesso direto por anon/authenticated. Não tratar o aviso de RLS sem policy como exposição confirmada.
+5. PR #17 permanece Draft e suspensa: não usar o Supabase do site para implementar snapshot do CRM, pois a arquitetura do CRM usa outro projeto/serviços.
+6. Fazer validação manual final do Turnstile no site publicado, incluindo carregar o formulário, completar o desafio e enviar um teste controlado.
+
+### Decisões e limites
+- A zona Cloudflare permanece Somente DNS. Proxy, alteração de DNS e mudanças na VPS não fazem parte desta auditoria nem são pendências.
+- CSP e Referrer-Policy em meta tags foram testadas. Cabeçalhos HTTP que o GitHub Pages não permite configurar continuam registrados como limitação técnica, não como tarefa para ativar proxy.
+- A proteção contra senhas comprometidas do Supabase Auth permanece adiada por decisão do responsável.
+- PR #14 é proposta antiga/superada; não mesclar.
