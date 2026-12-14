@@ -166,7 +166,7 @@ As duas funções de snapshot chamam `cofre._confere(p_token)`; a função compa
 - Verificar todos os privilégios herdados de `PUBLIC`, inclusive funções e schemas.
 - Confirmar configuração de schemas expostos no Data API.
 - Revisar bucket público `site-fotos`: conteúdo público é intencional? Validar caminhos, MIME, tamanho, upload, substituição e exclusão.
-- Revisar CSP e cabeçalhos HTTP no domínio servido (CSP em meta não substitui cabeçalhos de servidor; alguns diretivos só funcionam via header).
+- Após a zona Cloudflare sair de `pending` e o tráfego proxy ser confirmado, aplicar e validar os cabeçalhos HTTP de segurança; a cobertura CSP via meta já foi uniformizada na branch deste PR.
 - Confirmar que cache/service worker não mantém conteúdo privado do painel.
 - Verificar logs sem expor tokens, mensagens de contato ou dados pessoais.
 - Rever backups, retenção, restauração e acesso ao histórico.
