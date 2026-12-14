@@ -9,7 +9,14 @@ const ORIGENS = new Set([
 
 const URL = Deno.env.get("SUPABASE_URL") ?? "";
 const ANON = Deno.env.get("SUPABASE_ANON_KEY") ?? "";
-const SERVICE = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+function chaveServidor(): string {
+  try {
+    const novas = JSON.parse(Deno.env.get("SUPABASE_SECRET_KEYS") ?? "{}");
+    if (novas.default) return novas.default;
+  } catch { /* usa a chave antiga */ }
+  return Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
+}
+const SERVICE = chaveServidor();
 
 function resposta(status: number, dados: Record<string, unknown>, origin: string) {
   const headers = new Headers({
