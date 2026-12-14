@@ -7,7 +7,7 @@ on:
       - "supabase/migrations/*site_perfis*"
       - ".github/workflows/admin-perfis.yml"
   push:
-    branches: [main]
+    branches: [main, security/admin-perfis-control]
     paths:
       - "painel/abas-gestao.js"
       - "supabase/functions/admin-perfis/**"
