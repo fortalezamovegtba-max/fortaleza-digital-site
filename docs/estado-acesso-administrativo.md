@@ -106,7 +106,7 @@ Detalhes importantes:
 
 - FDS PR #44 mesclada com commit `688e28e1fb0d108c956b26b6388e4f3ec19b19f6`.
 - Testes, sintaxe JavaScript, cobertura CSP e Gitleaks concluíram SUCCESS.
- 
+
 
 ## Administração de perfis — atualização de 14/12/2026
 
