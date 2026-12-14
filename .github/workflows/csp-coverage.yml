@@ -1,0 +1,23 @@
+name: Verificacao de cobertura CSP
+
+on:
+  pull_request:
+    branches:
+      - main
+  push:
+    branches:
+      - 'security/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  csp-coverage:
+    name: Cobertura CSP das paginas HTML
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar codigo
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Verificar politicas CSP
+        run: node --test tests/security/*.test.mjs
