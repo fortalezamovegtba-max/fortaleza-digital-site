@@ -37,7 +37,7 @@ jobs:
           total=0
           while IFS= read -r -d '' file; do
             node --check "$file"
-            printf 'OK: %s\\n' "$file"
+            printf 'OK: %s\n' "$file"
             total=$((total + 1))
           done < <(git ls-files -z '*.js')
 
@@ -73,8 +73,8 @@ jobs:
             state="failure"
             description="Falha na verificacao de sintaxe JavaScript"
           fi
-          gh api --method POST \\
-            "repos/${GITHUB_REPOSITORY}/statuses/${TARGET_SHA}" \\
-            -f state="$state" \\
-            -f context="Sintaxe JavaScript" \\
+          gh api --method POST \
+            "repos/${GITHUB_REPOSITORY}/statuses/${TARGET_SHA}" \
+            -f state="$state" \
+            -f context="Sintaxe JavaScript" \
             -f description="$description"
