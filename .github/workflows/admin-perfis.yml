@@ -28,4 +28,7 @@ jobs:
         run: |
           grep -F "pg_advisory_xact_lock" supabase/migrations/20261214152112_site_perfis_lock_last_owner_and_least_privilege.sql
           grep -F "targetId === callerId" supabase/functions/admin-perfis/index.ts
+          grep -F "admin.auth.admin.inviteUserByEmail" supabase/functions/admin-perfis/index.ts
+          grep -F 'userClient.from("site_perfis")' supabase/functions/admin-perfis/index.ts
+          grep -F "verify_jwt = true" supabase/config.toml
           grep -F "papel !== \"dono\"" supabase/functions/admin-perfis/index.ts
