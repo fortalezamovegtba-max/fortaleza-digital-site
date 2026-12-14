@@ -55,7 +55,7 @@
           h("button", { type: "button", class: "btn mini", text: "←", "aria-label": "Mover para antes", disabled: i === 0, onclick: function (e) { mover(i, -1, e.currentTarget); } }),
           h("button", { type: "button", class: "btn mini", text: "→", "aria-label": "Mover para depois", disabled: i === lista.length - 1, onclick: function (e) { mover(i, 1, e.currentTarget); } }),
           h("button", { type: "button", class: "btn mini", text: f.live ? "Esconder" : "Mostrar", onclick: function (e) { alternar(f, e.currentTarget); } }),
-          h("button", { type: "button", class: "btn mini perigo", text: "Remover", onclick: function (e) { remover(f, e.currentTarget); } }));
+          PN.podeApagar() ? h("button", { type: "button", class: "btn mini perigo", text: "Remover", onclick: function (e) { remover(f, e.currentTarget); } }) : null);
         grade.appendChild(h("div", { class: "foto" + (f.live ? "" : " escondida") },
           h("img", { src: f.url, alt: f.alt || "", loading: "lazy" }), f.live ? null : h("span", { class: "badge", text: "Escondida" }),
           alt, legenda, somenteLeitura() ? null : h("div", { class: "linha-botoes esq" }, salvarAlt), msgAlt, bs));
@@ -209,7 +209,7 @@
           form.appendChild(comp); comp.carregar();
         }
         var salvar = h("button", { type: "button", class: "btn forte", text: "Salvar" });
-        var apagar = h("button", { type: "button", class: "btn perigo", text: "Excluir" });
+        var apagar = PN.podeApagar() ? h("button", { type: "button", class: "btn perigo", text: "Excluir" }) : null;
         salvar.addEventListener("click", PN.ocupado(salvar, async function () {
           var patch = { live: live.checked }, ex = Object.assign({}, extra);
           for (var i = 0; i < cs.length; i++) {
@@ -223,7 +223,7 @@
           ok(await sb.from("site_itens").update(patch).eq("id", it.id));
           PN.sujo = false; PN.toast("Salvo."); abertoId = null; await desenhar();
         }));
-        apagar.addEventListener("click", PN.ocupado(apagar, async function () {
+        if (apagar) apagar.addEventListener("click", PN.ocupado(apagar, async function () {
           if (!(await PN.confirmar("Excluir “" + it.titulo + "” do site? (O histórico guarda e dá para desfazer.)", "Excluir"))) return;
           ok(await sb.from("site_itens").delete().eq("id", it.id)); abertoId = null; PN.toast("Excluído."); await desenhar();
         }));
@@ -279,13 +279,13 @@
       form.appendChild(h("div", { class: "campo" }, h("label", { text: "Imagem (opcional)" }), prev, h("div", { class: "linha-botoes esq" }, bImg, bTira, arq)));
       form.appendChild(h("div", { class: "campo check" }, pub, h("label", { for: "p-pub", text: "Publicada (aparece no site)" })));
       form.appendChild(h("div", { class: "campo check" }, dest, h("label", { for: "p-dest", text: "Destaque na página inicial" })));
-      var salvar = h("button", { type: "button", class: "btn forte", text: "Salvar" }), apagar = h("button", { type: "button", class: "btn perigo", text: "Excluir" });
+      var salvar = h("button", { type: "button", class: "btn forte", text: "Salvar" }), apagar = PN.podeApagar() ? h("button", { type: "button", class: "btn perigo", text: "Excluir" }) : null;
       salvar.addEventListener("click", PN.ocupado(salvar, async function () {
         var titulo = t.value.trim(); if (!titulo) return PN.aviso(msg, "erro", "Escreva o título.");
         ok(await sb.from("site_posts").update({ titulo: titulo, resumo: r.value.trim(), corpo: c.value.trim(), categoria: cat.value, imagem_url: imagem || null, publicado: pub.checked, destaque: dest.checked }).eq("id", p.id));
         PN.sujo = false; PN.toast("Salvo."); abertoId = null; await desenhar();
       }));
-      apagar.addEventListener("click", PN.ocupado(apagar, async function () {
+      if (apagar) apagar.addEventListener("click", PN.ocupado(apagar, async function () {
         if (!(await PN.confirmar("Excluir esta publicação? (O histórico guarda e dá para desfazer.)", "Excluir"))) return;
         ok(await sb.from("site_posts").delete().eq("id", p.id)); abertoId = null; PN.toast("Excluída."); await desenhar();
       }));
