@@ -113,7 +113,7 @@ Detalhes importantes:
 - A migration compartilhada `20261214152112_site_perfis_lock_last_owner_and_least_privilege` foi aplicada no Supabase.
 - A tabela `public.site_perfis` deixou de conceder `TRUNCATE`, `TRIGGER` e `REFERENCES` ao papel `authenticated`; os privilégios necessários de leitura e manipulação continuam sujeitos às políticas RLS.
 - O gatilho de proteção do último dono agora usa bloqueio transacional por site (`pg_advisory_xact_lock`) antes de verificar a existência de outro dono. Isso evita que duas remoções/rebaixamentos simultâneos retirem o último proprietário.
-- Foi publicada a Edge Function `admin-perfis` (versão 3, `verify_jwt=true`). Ela aceita somente as origens oficiais FDS e Move, valida a sessão, exige papel dono no site solicitado e, quando há TOTP verificado, exige sessão AAL2.
+- Foi publicada a Edge Function `admin-perfis` (versão 4, `verify_jwt=true`). Ela aceita somente as origens oficiais FDS e Move, valida a sessão, exige papel dono no site solicitado e, quando há TOTP verificado, exige sessão AAL2.
 - As alterações de perfil (inserir, atualizar e excluir) são executadas com a sessão autenticada do proprietário, mantendo a validação RLS e o registro de auditoria. A chave administrativa é usada apenas para convites e consulta dos e-mails.
 - A tela Conta dos dois painéis passa a listar os perfis e permite convidar editor/leitor, alterar níveis e retirar acesso. O dono não pode alterar nem revogar o próprio perfil pela tela ou pela função.
 - Convites podem criar uma conta nova ou vincular uma conta Supabase Auth já existente. A retirada de acesso remove apenas o perfil daquele site; não apaga a conta Auth nem o acesso independente ao outro site.
@@ -122,7 +122,7 @@ Detalhes importantes:
 ### Validação e limites
 
 - Migration aplicada e listada no histórico de migrações do projeto.
-- Edge Function implantada e ativa na versão 3 com verificação JWT obrigatória.
+- Edge Function implantada e ativa na versão 4 com verificação JWT obrigatória.
 - O teste de ponta a ponta de convite, entrega de e-mail e login de editor/leitor ainda depende de destinatários reais. Nenhuma conta ou perfil de pessoa foi criado, convidado, alterado ou revogado nesta execução.
 - A CI dos dois repositórios ainda precisa concluir antes da mesclagem e publicação dos sites.
 - A política MFA continua a mesma: contas sem fator verificado não são forçadas a usar TOTP. A obrigatoriedade geral e a recuperação continuam pendentes.
