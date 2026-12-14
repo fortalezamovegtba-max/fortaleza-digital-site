@@ -98,7 +98,10 @@ jobs:
           supabase functions serve admin-perfis --env-file .env.test > /tmp/admin-perfis-edge.log 2>&1 &
           echo $! > /tmp/admin-perfis-edge.pid
           for tentativa in $(seq 1 60); do
-            if curl --silent --output /dev/null "$API_URL/functions/v1/admin-perfis"; then
+            codigo=$(curl --silent --output /dev/null --write-out "%{http_code}" \
+              -H "Origin: https://fortalezadigitalsecurity.com.br" \
+              "$API_URL/functions/v1/admin-perfis" || true)
+            if [ "$codigo" = "401" ] || [ "$codigo" = "403" ] || [ "$codigo" = "405" ]; then
               exit 0
             fi
             sleep 2
@@ -114,12 +117,6 @@ jobs:
         run: node --test tests/painel/*.test.mjs
 
       - name: Testar login real, RLS, convites locais, revogação e MFA TOTP
-        env:
-          API_URL: ${{ env.API_URL }}
-          ANON_KEY: ${{ env.ANON_KEY }}
-          PUBLISHABLE_KEY: ${{ env.PUBLISHABLE_KEY }}
-          SERVICE_ROLE_KEY: ${{ env.SERVICE_ROLE_KEY }}
-          SECRET_KEY: ${{ env.SECRET_KEY }}
         run: node tests/supabase/admin-perfis.integration.mjs
 
       - name: Encerrar ambiente local e descartar os dados de teste
