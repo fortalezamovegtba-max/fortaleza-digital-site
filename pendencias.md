@@ -513,3 +513,12 @@ Esta seção prevalece sobre notas históricas anteriores quando houver divergê
 
 - FDS PR #44 mesclada com commit `688e28e1fb0d108c956b26b6388e4f3ec19b19f6`.
 - Testes, sintaxe JavaScript, cobertura CSP e Gitleaks concluíram SUCCESS.
+
+
+### Administração de perfis — atualização 14/12/2026
+- Migration `20261214152112_site_perfis_lock_last_owner_and_least_privilege` aplicada; removidos privilégios `TRUNCATE`, `TRIGGER` e `REFERENCES` de `authenticated` em `site_perfis`.
+- Proteção do último dono reforçada com bloqueio transacional por site.
+- Edge Function `admin-perfis` publicada na versão 3 com JWT obrigatório, validação de dono por site, verificação MFA AAL2 quando o usuário já possui TOTP e mutações de perfis sob RLS da sessão autenticada.
+- Painel dos dois sites recebeu gerenciamento de perfis: convite de editor/leitor, alteração de papel e revogação de acesso. O perfil do próprio dono não pode ser alterado pela interface nem pela função.
+- Convite pode criar conta nova ou associar conta Auth existente. Revogar não exclui a conta Auth nem altera o perfil no outro site.
+- Pendente: CI, revisão e merge das PRs; teste real de convite/e-mail/login com contas autorizadas. Nenhuma conta real foi criada ou alterada.
