@@ -64,6 +64,40 @@
     }
     caixa.appendChild(msg);
     if (PN.ehDono()) el.appendChild(caixa);
+
+    /* Prévia pública: iframe isolado, sem acesso à origem/armazenamento do painel. */
+    var previa = h("section", { class: "grupo caixa previa-site" },
+      h("div", { class: "previa-cabecalho" },
+        h("div", {}, h("h3", { text: "Prévia do site" }),
+          h("p", { class: "dica", text: "Espelho da página pública. Salve suas alterações e atualize a prévia para conferir o resultado." })),
+        h("button", { type: "button", class: "btn mini", text: "Atualizar prévia", "aria-label": "Atualizar prévia do site" })));
+    var quadro = h("div", { class: "previa-quadro" });
+    var frame = h("iframe", {
+      class: "previa-frame", title: "Prévia da página inicial do site",
+      loading: "lazy", referrerpolicy: "no-referrer",
+      sandbox: "allow-scripts allow-forms allow-popups"
+    });
+    var estadoPrevia = h("p", { class: "dica previa-estado", text: "Carregando a página pública…" });
+    frame.addEventListener("load", function () { estadoPrevia.textContent = "Prévia carregada. Links e formulários podem ser visualizados, mas não use a prévia para enviar dados reais."; });
+    quadro.appendChild(frame); previa.appendChild(estadoPrevia); previa.appendChild(quadro);
+    var botaoPrevia = previa.querySelector("button");
+    function atualizarPrevia() {
+      if (!C.siteUrl) { estadoPrevia.textContent = "Endereço do site não configurado."; return; }
+      var destino;
+      try {
+        destino = new URL(C.siteUrl);
+        if (destino.protocol !== "https:" || destino.origin !== window.location.origin) {
+          estadoPrevia.textContent = "Por segurança, a prévia só abre o site publicado na mesma origem do painel.";
+          return;
+        }
+      } catch (e) { estadoPrevia.textContent = "Endereço do site inválido."; return; }
+      destino.searchParams.set("painel-preview", String(Date.now()));
+      estadoPrevia.textContent = "Atualizando prévia…";
+      frame.src = destino.href;
+    }
+    botaoPrevia.addEventListener("click", atualizarPrevia);
+    el.appendChild(previa);
+    atualizarPrevia();
   } });
 
   /* ---------- Contatos recebidos ---------- */
