@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 
-const sql = readFileSync(new URL('../../supabase/migrations/20261214120000_admin_roles_least_privilege.sql', import.meta.url), 'utf8');
+const sql = readFileSync(new URL('../../supabase/migrations/20261214150441_admin_roles_least_privilege.sql', import.meta.url), 'utf8');
 
 test('exclusão de fotos, itens e publicações exige papel de dono', () => {
   for (const policy of ['site_fotos_apagar', 'site_itens_apagar', 'site_posts_apagar']) {
