@@ -39,7 +39,7 @@ A proteção contra senhas vazadas do Supabase Auth foi adiada por decisão do r
 
 ### Pull requests — estado correto
 
-- **PR #12:** documentação desta auditoria; permanece aberta para revisão.
+- **PR #12:** documentação desta auditoria e cobertura CSP; permanece aberta. Os testes de sintaxe, cobertura CSP e anti-robô concluíram SUCCESS no commit `40d0520`. A mesclagem foi recusada pela proteção da `main`, que informou não reconhecer o check obrigatório `Sintaxe JavaScript`; não desativar a proteção. Revalidar após novo evento de CI.
 - **PR #13:** CI básico; mesclada e validada.
 - **PR #14:** proposta antiga de INSERT direto para `anon`; está superada pelas PRs #16 e #22. **Não mesclar.** A PR #22 confirma que a abordagem antiga reabriria INSERT direto e não corresponde ao fluxo Turnstile atual.
 - **PR #17:** permanece Draft. O CRM usa outro projeto Supabase; não usar o banco do site para implementar gravação do CRM.
@@ -48,6 +48,7 @@ A proteção contra senhas vazadas do Supabase Auth foi adiada por decisão do r
 - **PR #21:** botão de salvar descrição acessível das fotos; mesclada.
 - **PR #22:** privilégios mínimos de `site_leads`; mesclada e conferida no banco.
 - **PR #24:** helpers RLS movidos para schema privado; mesclada e conferida no banco.
+- **PR #19 (Fortaleza Move):** documentação e cobertura CSP mescladas em 14/12/2026 (commit `eb6cb788`). Testes de segurança, Turnstile e Gitleaks concluíram SUCCESS.
 - **PR #2:** permanece aberta, mas a proposta menciona o painel/Firestore antigo. A arquitetura atual é Supabase; não mesclar sem reavaliar o código e a finalidade.
 
 ### Limites desta auditoria
