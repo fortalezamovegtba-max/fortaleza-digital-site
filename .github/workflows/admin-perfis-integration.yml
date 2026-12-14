@@ -110,7 +110,7 @@ jobs:
           EOF
           supabase functions serve admin-perfis --env-file .env.test > /tmp/admin-perfis-edge.log 2>&1 &
           echo $! > /tmp/admin-perfis-edge.pid
-          for tentativa in $(seq 1 60); do
+          for tentativa in $(seq 1 30); do
             codigo=$(curl --silent --output /dev/null --write-out "%{http_code}" \
               -H "Origin: https://fortalezadigitalsecurity.com.br" \
               -H "apikey: $ANON_KEY" \
