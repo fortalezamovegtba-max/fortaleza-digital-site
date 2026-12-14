@@ -148,3 +148,17 @@ button.cartao { cursor: pointer; } .cartao strong { font-size: 1.5rem; } .cartao
 .modal-fundo { position: fixed; inset: 0; background: rgba(10,20,35,.55); display: flex; align-items: center; justify-content: center; padding: 18px; z-index: 80; }
 .modal { background: #fff; border-radius: 14px; padding: 20px; max-width: 420px; width: 100%; } .carregando { color: var(--suave); text-align: center; padding: 20px; }
 @media (prefers-reduced-motion: no-preference) { .aba, .btn { transition: background .15s; } }
+
+
+/* Prévia do site na tela inicial do painel. */
+.previa-site { margin-top: 16px; }
+.previa-cabecalho { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.previa-cabecalho h3 { margin: 0 0 4px; }
+.previa-cabecalho .dica { margin: 0 0 10px; }
+.previa-quadro { width: 100%; height: min(72vh, 760px); min-height: 420px; overflow: auto; border: 1px solid var(--borda); border-radius: 10px; background: #fff; }
+.previa-frame { display: block; width: 100%; height: 100%; min-height: 420px; border: 0; background: #fff; }
+.previa-estado { margin: 8px 0; }
+@media (max-width: 600px) {
+  .previa-quadro { height: 68vh; min-height: 360px; }
+  .previa-frame { min-height: 360px; }
+}
