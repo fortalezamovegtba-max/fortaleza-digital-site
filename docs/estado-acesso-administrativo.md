@@ -126,3 +126,28 @@ Detalhes importantes:
 - O teste de ponta a ponta de convite, entrega de e-mail e login de editor/leitor ainda depende de destinatários reais. Nenhuma conta ou perfil de pessoa foi criado, convidado, alterado ou revogado nesta execução.
 - FDS PR #46 foi mesclada no commit `1310350d114aebeb31f2cb7c9295ccf3603a504b`; Move PR #36 foi mesclada no commit `c4c392133859d6034cd93c1465c2e8e44c4ab9e9`. Os arquivos JavaScript publicados dos dois painéis foram consultados e já contêm a nova administração de perfis.
 - A política MFA continua a mesma: contas sem fator verificado não são forçadas a usar TOTP. A obrigatoriedade geral e a recuperação continuam pendentes.
+
+## Validação complementar sem custo — 14/12/2026
+
+A validação de integração com contas fictícias foi suspensa nesta etapa para evitar cobrança de ambiente adicional no Supabase. Nenhuma ramificação paga foi criada.
+
+Verificações gratuitas confirmadas:
+- Os workflows de administração de perfis e segurança do GitHub Actions terminaram com resultado SUCCESS nos commits de implementação dos dois sites.
+- Os testes existentes de papéis simulam as funções de permissão e verificam restrições da interface para dono, editor e leitor.
+- Os testes existentes de MFA simulam respostas de autenticação, incluindo falha na consulta e exigência de segundo fator.
+- A inspeção de código confirma que a Edge Function exige JWT, valida o dono do site, verifica fatores TOTP e impede ações sobre a própria conta.
+
+Limites desta validação:
+- Os testes simulados não equivalem a login real nem comprovam RLS com JWTs de usuários distintos no banco.
+- Os workflows de administração executam verificações estáticas e de sintaxe; não executam o ciclo completo de convite, alteração e revogação.
+- Não foram criados usuários fictícios, enviados convites, alterados perfis ou cadastrados fatores MFA.
+- Não foi realizado teste com código TOTP real nem comparação real de sessões AAL1/AAL2.
+
+Pendências para uma futura validação de integração:
+1. Login real com contas de teste para dono, editor e leitor.
+2. Conferência das permissões na interface e no banco usando as sessões de cada papel.
+3. Convite, alteração de papel e revogação em ambiente de teste, sem envio de e-mail real.
+4. Cadastro e validação de TOTP, incluindo o bloqueio em AAL1 e a autorização em AAL2.
+5. Teste da proteção contra remoção ou rebaixamento do último dono.
+
+Nenhuma alteração foi feita nas contas, perfis, fatores MFA, dados ou configurações de produção durante esta validação complementar.
