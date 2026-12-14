@@ -484,6 +484,7 @@ A mudança permanece apenas como proposta. Não foram revogados privilégios no 
 Esta seção prevalece sobre notas históricas anteriores quando houver divergência.
 
 ### Atualizações confirmadas
+- Registro final da documentação do acesso administrativo: PR #39 mesclada; commit `00c12472c84089a71ccc6cb1959647b6bc242310`. Testes da documentação aprovados.
 - Auditoria de acesso administrativo: PR #38 mesclada; falhas/níveis MFA inválidos agora bloqueiam a entrada no painel. Testes automatizados passaram. Detalhes e pendências em `docs/estado-acesso-administrativo.md`.
 - PR #33: correção do reposicionamento da seção Contato/iframe Turnstile mesclada. Teste específico, verificações gerais, CSP e Gitleaks passaram.
 - PR #34: documentação de cabeçalhos e Turnstile atualizada e mesclada.
