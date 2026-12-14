@@ -16,7 +16,7 @@ function site({ chave = '', token = 'tk', resposta = { status: 200, corpo: { ok:
   const consulta = { select() { return this; }, eq() { return this; }, order() { return this; }, maybeSingle() { return this; },
     insert: async (d) => { diretos.push(d); return {}; }, then(ok) { return Promise.resolve({ error: new Error('sem rede') }).then(ok); } };
   const ctx = {
-    console, setTimeout, clearTimeout, URL, AbortController, navigator: { onLine: true }, location: { protocol: 'http:', hostname: 'teste' },
+    console, setTimeout, clearTimeout, URL, URLSearchParams, AbortController, navigator: { onLine: true }, location: { protocol: 'http:', hostname: 'teste', search: '' },
     localStorage: { getItem: () => null, setItem() {} },
     document: { getElementById: get, querySelector: () => el(), createElement: () => el(), createTextNode: () => el(), addEventListener() {}, head: el() },
     fetch: async (url, op) => { envios.push({ url, corpo: JSON.parse(op.body) }); if (resposta === 'rede') throw new Error('rede'); return { ok: resposta.status < 300, json: async () => resposta.corpo }; },
