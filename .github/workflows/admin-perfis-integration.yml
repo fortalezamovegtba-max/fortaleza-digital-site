@@ -52,6 +52,14 @@ jobs:
           cp -a supabase /tmp/supabase-ci/supabase
           rm -rf /tmp/supabase-ci/supabase/migrations
           sed -i '1i project_id = "fortaleza-ci"' /tmp/supabase-ci/supabase/config.toml
+          cat >> /tmp/supabase-ci/supabase/config.toml <<'EOF'
+          [auth.mfa]
+          max_enrolled_factors = 10
+
+          [auth.mfa.totp]
+          enroll_enabled = true
+          verify_enabled = true
+          EOF
 
       - name: Iniciar serviços locais do Supabase
         working-directory: /tmp/supabase-ci
