@@ -25,7 +25,7 @@ test("todas as páginas HTML com head possuem CSP", async () => {
     assert.match(
       source,
       /<meta\s+http-equiv=["']Content-Security-Policy["']/i,
-      \`CSP ausente em \${file}\`
+      "CSP ausente em " + file
     );
   }
   assert.ok(checked.length > 0, "nenhuma página HTML foi verificada");
