@@ -39,7 +39,7 @@ A proteção contra senhas vazadas do Supabase Auth foi adiada por decisão do r
 
 ### Pull requests — estado correto
 
-- **PR #12:** documentação desta auditoria e cobertura CSP; permanece aberta. Os testes de sintaxe, cobertura CSP e anti-robô concluíram SUCCESS no commit `40d0520`. A mesclagem foi recusada pela proteção da `main`, que informou não reconhecer o check obrigatório `Sintaxe JavaScript`; não desativar a proteção. Revalidar após novo evento de CI.
+- **PR #12:** auditoria e documentação FDS mescladas em 14/12/2026 (commit `048b7381`). Causa do bloqueio corrigida: a regra de proteção exigia o status clássico de commit `Sintaxe JavaScript`, enquanto o workflow publicava somente o check run. O workflow agora publica explicitamente esse status com `GITHUB_TOKEN` e permissão restrita `statuses: write`; a regra de proteção permaneceu ativa. Sintaxe, cobertura CSP e testes anti-robô concluíram SUCCESS antes da mesclagem.
 - **PR #13:** CI básico; mesclada e validada.
 - **PR #14:** proposta antiga de INSERT direto para `anon`; está superada pelas PRs #16 e #22. **Não mesclar.** A PR #22 confirma que a abordagem antiga reabriria INSERT direto e não corresponde ao fluxo Turnstile atual.
 - **PR #17:** permanece Draft. O CRM usa outro projeto Supabase; não usar o banco do site para implementar gravação do CRM.

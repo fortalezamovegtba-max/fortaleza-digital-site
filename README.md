@@ -33,6 +33,7 @@ O responsável informou que cadastrou o segredo do Turnstile e enviou um formul�
 - PR #18: testes anti-robô, verificações do site e Gitleaks — aprovados.
 - PR #21: testes do painel e formulário — aprovados.
 - PR #24: verificações básicas e testes anti-robô — aprovados.
+- PR #12: auditoria e documentação FDS mescladas em 14/12/2026; os testes de sintaxe, cobertura CSP e formulário anti-robô passaram.
 - PR #19 do site Fortaleza Move: documentação e cobertura CSP mescladas em 14/12/2026 (commit `eb6cb788`).
 - PR #12 desta documentação FDS: permanece aberto; a mesclagem aguarda o GitHub reconhecer o check obrigatório `Sintaxe JavaScript`.
 
