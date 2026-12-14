@@ -16,7 +16,8 @@
 - `crm_cofre_ping()` permanece executável por `anon` e `service_role`, mas é SECURITY INVOKER e retorna apenas `ok`; o acesso anônimo foi mantido para o health-check.
 - O bucket `site-fotos` é público por finalidade de publicação, limitado a 5 MiB e JPEG/PNG/WebP. Escrita, alteração e exclusão exigem usuário autenticado com papel de editor/dono e pasta do site correspondente.
 - PR #21 implementou o salvamento de `alt`; PR #26 adicionou o campo `legenda` separado e o botão **Salvar textos** para gravar ambos. A legenda aparece no portfólio e no banner quando preenchida.
-- CI básico (PR #13), Turnstile FDS (PR #18), salvamento de descrição (PR #21) e helpers privados (PR #24) têm execuções GitHub Actions consultadas com conclusão SUCCESS.
+- CI básico (PR #13), Turnstile FDS (PR #18), salvamento de descrição (PR #21), helpers privados (PR #24) e otimização do carregamento do Turnstile (PR #28) têm execuções GitHub Actions consultadas com conclusão SUCCESS.
+- PR #28 mesclada em 14/12/2026 no commit `73511c8ca4ade2df13ab183e3e27a5b4d9aefe26`. Os workflows pós-merge `Verificacoes basicas do site` (run 49287704079) e `Auditoria de segredos` (run 49287704040) concluíram SUCCESS.
 
 ### Pendências confirmadas ou decisões necessárias
 
