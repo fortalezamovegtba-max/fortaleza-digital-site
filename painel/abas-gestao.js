@@ -141,7 +141,8 @@
     var caixa = h("div", { class: "lista" }); el.appendChild(caixa);
     if (!rs.length) caixa.appendChild(h("p", { class: "vazio", text: "Ainda não há alterações." }));
     rs.forEach(function (r) {
-      var podeDesfazer = !!PK[r.tabela] && !(r.tabela === "site_settings" && r.acao !== "UPDATE") && !!r.antes &&
+      var temDadosParaDesfazer = r.acao === "INSERT" ? !!r.depois : !!r.antes;
+      var podeDesfazer = !!PK[r.tabela] && !(r.tabela === "site_settings" && r.acao !== "UPDATE") && temDadosParaDesfazer &&
         (r.acao === "UPDATE" ? PN.podeEditar() : PN.podeApagar());
       var b = podeDesfazer ? h("button", { type: "button", class: "btn mini", text: "Desfazer" }) : null;
       if (b) b.addEventListener("click", PN.ocupado(b, async function () {
