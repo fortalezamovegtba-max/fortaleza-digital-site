@@ -2,9 +2,6 @@ name: Testes anti-robo do formulario
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - security/fix-mfa-pending-factor-cleanup
   pull_request:
     branches:
       - main
