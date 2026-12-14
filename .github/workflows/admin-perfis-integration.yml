@@ -60,10 +60,22 @@ jobs:
           supabase start -x studio,logflare,vector,imgproxy
           supabase status -o env \
             --override-name api.url=API_URL \
-            --override-name db.url=DB_URL \
             --override-name auth.publishable_key=PUBLISHABLE_KEY \
             --override-name auth.secret_key=SECRET_KEY \
-            >> "$GITHUB_ENV"
+            > /tmp/supabase-local.env
+          set -a
+          source /tmp/supabase-local.env
+          set +a
+          for chave in "$ANON_KEY" "$SERVICE_ROLE_KEY" "$PUBLISHABLE_KEY" "$SECRET_KEY"; do
+            [ -z "$chave" ] || echo "::add-mask::$chave"
+          done
+          {
+            echo "API_URL=$API_URL"
+            echo "ANON_KEY=$ANON_KEY"
+            echo "SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY"
+            echo "PUBLISHABLE_KEY=$PUBLISHABLE_KEY"
+            echo "SECRET_KEY=$SECRET_KEY"
+          } >> "$GITHUB_ENV"
 
       - name: Instalar cliente PostgreSQL
         run: |
@@ -75,12 +87,12 @@ jobs:
           PGPASSWORD: postgres
         run: |
           set -euo pipefail
-          psql "$DB_URL" -v ON_ERROR_STOP=1 -f tests/supabase/bootstrap.sql
-          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261214001418_site_helpers_private_schema.sql
-          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261214002954_site_restaurar_private_helper.sql
-          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261214150441_admin_roles_least_privilege.sql
-          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261214152112_site_perfis_lock_last_owner_and_least_privilege.sql
-          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "CREATE TRIGGER site_perfis_ultimo_dono BEFORE UPDATE OR DELETE ON public.site_perfis FOR EACH ROW EXECUTE FUNCTION public.site_perfis_ultimo_dono();"
+          psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -v ON_ERROR_STOP=1 -f tests/supabase/bootstrap.sql
+          psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261214001418_site_helpers_private_schema.sql
+          psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261214002954_site_restaurar_private_helper.sql
+          psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261214150441_admin_roles_least_privilege.sql
+          psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -v ON_ERROR_STOP=1 -f supabase/migrations/20261214152112_site_perfis_lock_last_owner_and_least_privilege.sql
+          psql -h 127.0.0.1 -p 54322 -U postgres -d postgres -v ON_ERROR_STOP=1 -c "CREATE TRIGGER site_perfis_ultimo_dono BEFORE UPDATE OR DELETE ON public.site_perfis FOR EACH ROW EXECUTE FUNCTION public.site_perfis_ultimo_dono();"
 
       - name: Iniciar Edge Function somente no Supabase local
         working-directory: /tmp/supabase-ci
