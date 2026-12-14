@@ -280,9 +280,9 @@
       bConvidar.addEventListener("click", PN.ocupado(bConvidar, async function () {
         var email = emailPerfil.value.trim().toLowerCase();
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return PN.aviso(msgPerfis, "erro", "Digite um e-mail válido.");
-        await chamarAdminPerfis("convidar", { email: email, papel: papelPerfil.value });
+        var convite = await chamarAdminPerfis("convidar", { email: email, papel: papelPerfil.value });
         emailPerfil.value = "";
-        PN.aviso(msgPerfis, "ok", "Convite enviado. A pessoa deverá aceitar pelo e-mail.");
+        PN.aviso(msgPerfis, "ok", convite.convite_enviado ? "Convite enviado por e-mail." : "Conta existente vinculada a este site.");
         await carregarPerfis();
       }));
       try { await carregarPerfis(); }
