@@ -98,16 +98,31 @@ Deno.serve(async (req: Request) => {
     const papel = body.papel;
     if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return resposta(400, { erro: "email" }, origin);
     if (papel !== "editor" && papel !== "leitor") return resposta(400, { erro: "papel" }, origin);
+    let targetUser: { id: string } | null = null;
+    let novoConvite = false;
     const { data: invited, error: inviteError } = await admin.auth.admin.inviteUserByEmail(email);
-    if (inviteError || !invited.user) return resposta(409, { erro: "convite_nao_criado" }, origin);
-    const { error: insertError } = await admin.from("site_perfis").insert({
-      user_id: invited.user.id, site, papel,
+    if (!inviteError && invited.user) {
+      targetUser = { id: invited.user.id };
+      novoConvite = true;
+    } else {
+      // Shared Auth: an existing account may receive access to the second site without a second invitation.
+      for (let page = 1; page <= 20 && !targetUser; page++) {
+        const { data: users, error: listError } = await admin.auth.admin.listUsers({ page, perPage: 100 });
+        if (listError) return resposta(503, { erro: "consulta_contas" }, origin);
+        const found = users.users.find((u) => (u.email ?? "").toLowerCase() === email);
+        if (found) targetUser = { id: found.id };
+        if (users.users.length < 100) break;
+      }
+    }
+    if (!targetUser) return resposta(409, { erro: "conta_ou_convite_indisponivel" }, origin);
+    const { error: insertError } = await userClient.from("site_perfis").insert({
+      user_id: targetUser.id, site, papel,
     });
     if (insertError) {
-      await admin.auth.admin.deleteUser(invited.user.id);
-      return resposta(500, { erro: "perfil_nao_criado" }, origin);
+      if (novoConvite) await admin.auth.admin.deleteUser(targetUser.id);
+      return resposta(409, { erro: "perfil_nao_criado" }, origin);
     }
-    return resposta(200, { ok: true }, origin);
+    return resposta(200, { ok: true, convite_enviado: novoConvite }, origin);
   }
 
   const targetId = typeof body.user_id === "string" ? body.user_id : "";
@@ -116,13 +131,13 @@ Deno.serve(async (req: Request) => {
   if (action === "alterar") {
     const papel = body.papel;
     if (!["dono", "editor", "leitor"].includes(String(papel))) return resposta(400, { erro: "papel" }, origin);
-    const { error } = await admin.from("site_perfis")
+    const { error } = await userClient.from("site_perfis")
       .update({ papel }).eq("site", site).eq("user_id", targetId);
     if (error) return resposta(409, { erro: "alteracao_recusada" }, origin);
     return resposta(200, { ok: true }, origin);
   }
 
-  const { error } = await admin.from("site_perfis")
+  const { error } = await userClient.from("site_perfis")
     .delete().eq("site", site).eq("user_id", targetId);
   if (error) return resposta(409, { erro: "revogacao_recusada" }, origin);
   return resposta(200, { ok: true }, origin);
