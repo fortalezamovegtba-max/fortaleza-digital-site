@@ -1,0 +1,87 @@
+name: Testes de segurança do formulário público
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - security/site-leads-hardening-2026-12-13
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: site-leads-hardening-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  postgres-regression:
+    name: PostgreSQL 17 — regressão, concorrência e privilégios
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: test-only-password
+          POSTGRES_DB: fds_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d fds_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: test-only-password
+      PGDATABASE: fds_test
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+
+      - name: Instalar cliente PostgreSQL dos repositórios Ubuntu
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Criar fixture isolada
+        run: psql -X -v ON_ERROR_STOP=1 -f tests/sql/site-leads-fixture.sql
+
+      - name: Aplicar proposta do trigger no banco descartável
+        run: psql -X -v ON_ERROR_STOP=1 -f security/proposals/site-leads-hardening.sql
+
+      - name: Aplicar proposta de privilégios no banco descartável
+        run: psql -X -v ON_ERROR_STOP=1 -f security/proposals/site-leads-grants.sql
+
+      - name: Testar timestamp, limites e grants
+        run: psql -X -v ON_ERROR_STOP=1 -f tests/sql/site-leads-hardening.sql
+
+      - name: Testar 25 requisições simultâneas
+        run: bash tests/shell/test-site-leads-concurrency.sh
+
+      - name: Verificar sintaxe JavaScript do site
+        shell: bash
+        run: |
+          set -euo pipefail
+          total=0
+          while IFS= read -r -d '' file; do
+            node --check "$file"
+            total=$((total + 1))
+          done < <(git ls-files -z '*.js')
+          test "$total" -gt 0
+          echo "Arquivos JavaScript verificados: $total"
+
+      - name: Verificar whitespace no diff do PR
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: git diff --check "$BASE_SHA...$HEAD_SHA"
