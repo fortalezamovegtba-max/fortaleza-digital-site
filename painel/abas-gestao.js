@@ -224,9 +224,69 @@
     el.appendChild(h("section", { class: "grupo caixa" }, h("h3", { text: "Segurança" }), h("div", { class: "linha-botoes esq" }, bG)));
 
     if (PN.ehDono()) {
-      var ps = ok(await sb.from("site_perfis").select("papel").eq("site", C.site)) || [], cont = { dono: 0, editor: 0, leitor: 0 };
-      ps.forEach(function (p) { cont[p.papel] = (cont[p.papel] || 0) + 1; });
-      el.appendChild(h("section", { class: "grupo caixa" }, h("h3", { text: "Quem tem acesso" }), h("p", { text: cont.dono + " dono(s), " + cont.editor + " editor(es), " + cont.leitor + " leitor(es). Para incluir ou tirar alguém, peça à equipe técnica." })));
+      var caixaPerfis = h("section", { class: "grupo caixa" }, h("h3", { text: "Quem tem acesso" }),
+        h("p", { class: "dica", text: "Somente o dono pode convidar, alterar ou retirar acessos. Cada pessoa recebe apenas o nível escolhido." }));
+      var emailPerfil = h("input", { type: "email", autocomplete: "email", maxlength: "254", placeholder: "E-mail da pessoa", "aria-label": "E-mail para convite" });
+      var papelPerfil = h("select", { "aria-label": "Nível de acesso" },
+        h("option", { value: "editor", text: "Editor" }), h("option", { value: "leitor", text: "Leitor" }));
+      var msgPerfis = h("div", { class: "aviso", role: "status" });
+      var bConvidar = h("button", { type: "button", class: "btn forte", text: "Enviar convite" });
+      var listaPerfis = h("div", { class: "lista" });
+      caixaPerfis.appendChild(h("div", { class: "campo" }, h("label", {}, "Convidar por e-mail"), emailPerfil));
+      caixaPerfis.appendChild(h("div", { class: "campo" }, h("label", {}, "Nível inicial"), papelPerfil));
+      caixaPerfis.appendChild(h("div", { class: "linha-botoes esq" }, bConvidar));
+      caixaPerfis.appendChild(msgPerfis);
+      caixaPerfis.appendChild(h("h4", { text: "Pessoas com acesso" }));
+      caixaPerfis.appendChild(listaPerfis);
+      el.appendChild(caixaPerfis);
+
+      async function chamarAdminPerfis(acao, dados) {
+        var payload = Object.assign({ action: acao, site: C.site }, dados || {});
+        return ok(await sb.functions.invoke("admin-perfis", { body: payload }));
+      }
+      async function carregarPerfis() {
+        PN.limpar(listaPerfis);
+        var resultado = await chamarAdminPerfis("listar");
+        var perfis = resultado.perfis || [];
+        if (!perfis.length) listaPerfis.appendChild(h("p", { class: "vazio", text: "Nenhuma conta cadastrada." }));
+        perfis.forEach(function (p) {
+          var ehAtual = p.user_id === PN.e.uid;
+          var papelAtual = h("select", { "aria-label": "Nível de " + p.email },
+            h("option", { value: "dono", text: "Dono" }),
+            h("option", { value: "editor", text: "Editor" }),
+            h("option", { value: "leitor", text: "Leitor" }));
+          papelAtual.value = p.papel;
+          papelAtual.disabled = ehAtual;
+          var bSalvarPapel = h("button", { type: "button", class: "btn mini", text: "Salvar nível", disabled: ehAtual });
+          bSalvarPapel.addEventListener("click", PN.ocupado(bSalvarPapel, async function () {
+            if (papelAtual.value === p.papel) return;
+            if (!(await PN.confirmar("Alterar o acesso de " + p.email + " para " + papelAtual.options[papelAtual.selectedIndex].text + "?", "Alterar acesso"))) return;
+            await chamarAdminPerfis("alterar", { user_id: p.user_id, papel: papelAtual.value });
+            PN.aviso(msgPerfis, "ok", "Nível de acesso atualizado.");
+            await carregarPerfis();
+          }));
+          var bRevogar = ehAtual ? null : h("button", { type: "button", class: "btn mini perigo", text: "Retirar acesso" });
+          if (bRevogar) bRevogar.addEventListener("click", PN.ocupado(bRevogar, async function () {
+            if (!(await PN.confirmar("Retirar o acesso de " + p.email + " a este site? A conta de autenticação não será apagada.", "Retirar acesso"))) return;
+            await chamarAdminPerfis("revogar", { user_id: p.user_id });
+            PN.aviso(msgPerfis, "ok", "Acesso retirado.");
+            await carregarPerfis();
+          }));
+          listaPerfis.appendChild(h("div", { class: "item" },
+            h("strong", { text: p.email + (ehAtual ? " (você)" : "") }),
+            h("div", { class: "linha-botoes esq" }, papelAtual, bSalvarPapel, bRevogar)));
+        });
+      }
+      bConvidar.addEventListener("click", PN.ocupado(bConvidar, async function () {
+        var email = emailPerfil.value.trim().toLowerCase();
+        if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)) return PN.aviso(msgPerfis, "erro", "Digite um e-mail válido.");
+        await chamarAdminPerfis("convidar", { email: email, papel: papelPerfil.value });
+        emailPerfil.value = "";
+        PN.aviso(msgPerfis, "ok", "Convite enviado. A pessoa deverá aceitar pelo e-mail.");
+        await carregarPerfis();
+      }));
+      try { await carregarPerfis(); }
+      catch (e) { console.error(e); PN.aviso(msgPerfis, "erro", "Não foi possível carregar os acessos. " + PN.erroTxt(e, "")); }
     }
   } });
 
