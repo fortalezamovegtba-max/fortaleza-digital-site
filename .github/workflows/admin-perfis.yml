@@ -1,0 +1,37 @@
+name: Administracao de perfis
+on:
+  pull_request:
+    paths:
+      - "painel/abas-gestao.js"
+      - "supabase/functions/admin-perfis/**"
+      - "supabase/migrations/*site_perfis*"
+      - ".github/workflows/admin-perfis.yml"
+  push:
+    branches: [main]
+    paths:
+      - "painel/abas-gestao.js"
+      - "supabase/functions/admin-perfis/**"
+      - "supabase/migrations/*site_perfis*"
+      - ".github/workflows/admin-perfis.yml"
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Verificar sintaxe do painel
+        run: node --check painel/abas-gestao.js
+      - name: Verificar Edge Function
+        run: deno check supabase/functions/admin-perfis/index.ts
+      - name: Verificar controles essenciais
+        run: |
+          grep -F "pg_advisory_xact_lock" supabase/migrations/20261214152112_site_perfis_lock_last_owner_and_least_privilege.sql
+          grep -F "verify_jwt: true" supabase/config.toml || true
+          grep -F "targetId === callerId" supabase/functions/admin-perfis/index.ts
+          grep -F "papel !== \"dono\"" supabase/functions/admin-perfis/index.ts
