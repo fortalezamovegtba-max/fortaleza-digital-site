@@ -182,6 +182,12 @@ const inviteEditor = await callAdmin(ownerToken, "digital", "convidar", {
 });
 assert.equal(inviteEditor.response.status, 200, inviteEditor.raw);
 assert.equal(inviteEditor.data.convite_enviado, true);
+const usersAfterInvite = await request("/auth/v1/admin/users?page=1&per_page=100", { admin: true });
+assert.equal(usersAfterInvite.response.status, 200, usersAfterInvite.raw);
+const invitedUser = usersAfterInvite.data.users.find(u => u.email === "ci-convidado@example.invalid");
+assert.ok(invitedUser, "Conta convidada deve existir no Auth local.");
+// Simula a aceitação do primeiro convite antes de vincular a conta ao outro site.
+await updateAuthPassword(invitedUser.id);
 
 const invitedMove = await callAdmin(moveToken, "move", "convidar", {
   email: "ci-convidado@example.invalid", papel: "leitor",
@@ -194,19 +200,15 @@ const inviteReader = await callAdmin(ownerToken, "digital", "convidar", {
   email: "ci-leitor-revogar@example.invalid", papel: "leitor",
 });
 assert.equal(inviteReader.response.status, 200, inviteReader.raw);
-const inviteReaderId = (await request("/auth/v1/admin/users?page=1&per_page=100", { admin: true }));
-assert.equal(inviteReaderId.response.status, 200, inviteReaderId.raw);
-const invitedReaderUser = inviteReaderId.data.users.find(u => u.email === "ci-leitor-revogar@example.invalid");
+const usersAfterReaderInvite = await request("/auth/v1/admin/users?page=1&per_page=100", { admin: true });
+assert.equal(usersAfterReaderInvite.response.status, 200, usersAfterReaderInvite.raw);
+const invitedReaderUser = usersAfterReaderInvite.data.users.find(u => u.email === "ci-leitor-revogar@example.invalid");
 assert.ok(invitedReaderUser, "Conta convidada deve existir no Auth local.");
 await updateAuthPassword(invitedReaderUser.id);
 
 const listed = await callAdmin(ownerToken, "digital", "listar");
 assert.equal(listed.response.status, 200, listed.raw);
 assert.ok(listed.data.perfis.some(p => p.email === "ci-convidado@example.invalid" && p.papel === "editor"));
-
-const invitedUser = inviteReaderId.data.users.find(u => u.email === "ci-convidado@example.invalid");
-assert.ok(invitedUser);
-await updateAuthPassword(invitedUser.id);
 
 const change = await callAdmin(ownerToken, "digital", "alterar", {
   user_id: invitedUser.id, papel: "leitor",
