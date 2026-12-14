@@ -20,14 +20,17 @@
 
 ### Pendências confirmadas ou decisões necessárias
 
-1. **Proteção contra senhas vazadas:** o Supabase Auth ainda informa `Leaked Password Protection Disabled`. Habilitar exige autorização e teste dos fluxos de cadastro, troca e recuperação.
-2. **MFA obrigatório:** a função `private.site_2fa_ok()` libera contas sem fator MFA verificado. Definir se dono/administradores devem ser obrigados a usar TOTP e preparar recuperação antes de alterar.
-3. **Legenda visível nas fotos:** se o texto digitado deve aparecer junto da imagem no site, falta campo próprio e renderização pública. O botão atual salva somente `alt`.
-4. **Cabeçalhos HTTP:** CSP e demais cabeçalhos da resposta servida nos domínios ainda precisam de conferência externa; a auditoria do banco e do código não comprova os cabeçalhos reais.
-5. **Backup e restauração:** o backup do painel registra conteúdo/metadados e URLs, não os bytes das imagens do Storage. Testar plano de restauração e retenção dos objetos separadamente.
-6. **Chave pública Supabase:** o frontend ainda usa a chave pública legada `anon`. Planejar migração para chave publishable coordenada entre os dois sites e demais clientes do projeto compartilhado; a chave pública não é segredo.
-7. **Cofre:** o advisor informa que `cofre.acesso` não tem chave primária e que as três tabelas do schema `cofre` não têm policies. A consulta confirmou RLS ativo e grants apenas para `postgres`; não há evidência de exposição direta a `anon`/ `authenticated`. Tratar como revisão de desenho, não como falha pública confirmada.
-8. **DNS e domínio:** não foram alterados nem auditados nesta rodada; manter como trilha separada, sem bloquear as demais correções.
+1. **MFA obrigatório:** a função `private.site_2fa_ok()` libera contas sem fator MFA verificado. Definir se dono/administradores devem ser obrigados a usar TOTP e preparar recuperação antes de alterar.
+2. **Legenda visível nas fotos:** se o texto digitado deve aparecer junto da imagem no site, falta campo próprio e renderização pública. O botão atual salva somente `alt`.
+3. **Cabeçalhos HTTP:** CSP e demais cabeçalhos da resposta servida nos domínios ainda precisam de conferência externa; a auditoria do banco e do código não comprova os cabeçalhos reais.
+4. **Backup e restauração:** o backup do painel registra conteúdo/metadados e URLs, não os bytes das imagens do Storage. Testar plano de restauração e retenção dos objetos separadamente.
+5. **Chave pública Supabase:** o frontend ainda usa a chave pública legada `anon`. Planejar migração para chave publishable coordenada entre os dois sites e demais clientes do projeto compartilhado; a chave pública não é segredo.
+6. **Cofre:** o advisor informa que `cofre.acesso` não tem chave primária e que as três tabelas do schema `cofre` não têm policies. A consulta confirmou RLS ativo e grants apenas para `postgres`; não há evidência de exposição direta a `anon`/ `authenticated`. Tratar como revisão de desenho, não como falha pública confirmada.
+7. **DNS e domínio:** não foram alterados nem auditados nesta rodada; manter como trilha separada, sem bloquear as demais correções.
+
+### Decisão registrada — fora das pendências recorrentes
+
+A proteção contra senhas vazadas do Supabase Auth foi adiada por decisão do responsável, sem prazo definido, até nova decisão expressa. Não contratar nem iniciar upgrade do plano. Em auditorias futuras, não reapresentar como tarefa pendente; se o alerta técnico continuar visível, tratá-lo apenas como limitação conhecida e decisão adiada.
 
 ### Pull requests — estado correto
 
