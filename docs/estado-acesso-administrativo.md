@@ -83,7 +83,7 @@ Detalhes importantes:
 
 ## Aplicação e validação da matriz
 
-- Migration Supabase 20261214120000_admin_roles_least_privilege aplicada ao projeto compartilhado em 14/12/2026.
+- Migration Supabase 20261214150441_admin_roles_least_privilege aplicada ao projeto compartilhado em 14/12/2026.
 - FDS PR #41 mesclada; merge commit c5b8091d5b34516098c6b9f46c11bcba4d4d0526.
 - Move PR #32 mesclada; merge commit 2ab310d635cb7be6985891ec75e844ad646a98f7.
 - Testes automatizados de papéis, interface, políticas, sintaxe, segurança e Gitleaks concluíram SUCCESS nos dois repositórios.
