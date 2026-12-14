@@ -16,7 +16,7 @@
 
 - Supabase ativo e saudável; migrações de produção listadas até `20261214150441_admin_roles_least_privilege` (migration compartilhada de permissões dos papéis).
 - Tabelas públicas do site com RLS habilitado. A leitura anônima de fotos e itens está limitada a registros com `live = true`; posts públicos dependem de `publicado = true`.
-- Formulários FDS e Move usam funções Edge separadas. `contato-publico` está ACTIVE (versão 5) e `contato-publico-move` está ACTIVE (versão 3). Em 14/12/2026, foram confirmados no banco três envios de formulário do FDS e três da Move (seis registros no total). O conteúdo pessoal dos registros não foi exposto nesta documentação. Nenhum valor de segredo foi lido.
+- Formulários FDS e Move usam funções Edge separadas. `contato-publico` está ACTIVE (versão 5) e `contato-publico-move` está ACTIVE (versão 4). Em 14/12/2026, foram confirmados no banco três envios de formulário do FDS e três da Move (seis registros no total). O conteúdo pessoal dos registros não foi exposto nesta documentação. Nenhum valor de segredo foi lido.
 - `site_leads`: RLS ativo; `anon` não tem acesso direto; leitura e atualização de `lida` exigem papel dono/editor; exclusão exige dono. A gravação do formulário usa `service_role` dentro da Edge Function.
 - O trigger `site_leads_freio` usa advisory transaction lock por site e mantém os limites de 20 envios/10 minutos e 200/24 horas. A coluna `criado_em` tem default `now()`; as Edge Functions não recebem nem enviam esse campo.
 - As duas RPCs antigas de snapshot `crm_snapshot_assumir` e `crm_snapshot_gravar` só permitem EXECUTE a `service_role` e `postgres`. Os helpers de autorização do site foram movidos para o schema privado; as policies continuam referenciando os helpers.
@@ -518,7 +518,7 @@ Esta seção prevalece sobre notas históricas anteriores quando houver divergê
 ### Administração de perfis — atualização 14/12/2026
 - Migration `20261214152112_site_perfis_lock_last_owner_and_least_privilege` aplicada; removidos privilégios `TRUNCATE`, `TRIGGER` e `REFERENCES` de `authenticated` em `site_perfis`.
 - Proteção do último dono reforçada com bloqueio transacional por site.
-- Edge Function `admin-perfis` publicada na versão 3 com JWT obrigatório, validação de dono por site, verificação MFA AAL2 quando o usuário já possui TOTP e mutações de perfis sob RLS da sessão autenticada.
+- Edge Function `admin-perfis` publicada na versão 4 com JWT obrigatório, validação de dono por site, verificação MFA AAL2 quando o usuário já possui TOTP e mutações de perfis sob RLS da sessão autenticada.
 - Painel dos dois sites recebeu gerenciamento de perfis: convite de editor/leitor, alteração de papel e revogação de acesso. O perfil do próprio dono não pode ser alterado pela interface nem pela função.
 - Convite pode criar conta nova ou associar conta Auth existente. Revogar não exclui a conta Auth nem altera o perfil no outro site.
 - Pendente: CI, revisão e merge das PRs; teste real de convite/e-mail/login com contas autorizadas. Nenhuma conta real foi criada ou alterada.
