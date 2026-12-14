@@ -23,10 +23,6 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: admin-perfis-local-${{ github.ref }}
-  cancel-in-progress: true
-
 jobs:
   integracao-local:
     name: Auth, RLS, convites e MFA em ambiente descartável
@@ -121,5 +117,6 @@ jobs:
 
       - name: Encerrar ambiente local e descartar os dados de teste
         if: always()
+        timeout-minutes: 3
         working-directory: /tmp/supabase-ci
-        run: supabase stop --no-backup
+        run: timeout 120s supabase stop --no-backup || true
