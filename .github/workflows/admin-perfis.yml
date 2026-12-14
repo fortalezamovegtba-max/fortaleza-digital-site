@@ -1,0 +1,36 @@
+name: Administracao de perfis
+on:
+  pull_request:
+    paths:
+      - "painel/abas-gestao.js"
+      - "supabase/functions/admin-perfis/**"
+      - "supabase/migrations/*site_perfis*"
+      - ".github/workflows/admin-perfis.yml"
+  push:
+    branches: [main, security/admin-perfis-control]
+    paths:
+      - "painel/abas-gestao.js"
+      - "supabase/functions/admin-perfis/**"
+      - "supabase/migrations/*site_perfis*"
+      - ".github/workflows/admin-perfis.yml"
+
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+      - name: Verificar sintaxe do painel
+        run: node --check painel/abas-gestao.js
+      - name: Verificar controles essenciais
+        run: |
+          grep -F "pg_advisory_xact_lock" supabase/migrations/20261214152112_site_perfis_lock_last_owner_and_least_privilege.sql
+          grep -F "targetId === callerId" supabase/functions/admin-perfis/index.ts
+          grep -F "admin.auth.admin.inviteUserByEmail" supabase/functions/admin-perfis/index.ts
+          grep -F 'userClient.from("site_perfis")' supabase/functions/admin-perfis/index.ts
+          grep -F "Keep the Auth account intact" supabase/functions/admin-perfis/index.ts
+          git diff --check
+          grep -F "verify_jwt = true" supabase/config.toml
+          grep -F "papel !== \"dono\"" supabase/functions/admin-perfis/index.ts
