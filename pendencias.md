@@ -14,7 +14,7 @@
 
 ### Concluído e verificado
 
-- Supabase ativo e saudável; migrações de produção listadas até `20261214120000_admin_roles_least_privilege` (migration compartilhada de permissões dos papéis).
+- Supabase ativo e saudável; migrações de produção listadas até `20261214150441_admin_roles_least_privilege` (migration compartilhada de permissões dos papéis).
 - Tabelas públicas do site com RLS habilitado. A leitura anônima de fotos e itens está limitada a registros com `live = true`; posts públicos dependem de `publicado = true`.
 - Formulários FDS e Move usam funções Edge separadas. `contato-publico` está ACTIVE (versão 5) e `contato-publico-move` está ACTIVE (versão 3). Em 14/12/2026, foram confirmados no banco três envios de formulário do FDS e três da Move (seis registros no total). O conteúdo pessoal dos registros não foi exposto nesta documentação. Nenhum valor de segredo foi lido.
 - `site_leads`: RLS ativo; `anon` não tem acesso direto; leitura e atualização de `lida` exigem papel dono/editor; exclusão exige dono. A gravação do formulário usa `service_role` dentro da Edge Function.
@@ -24,7 +24,7 @@
 - O bucket `site-fotos` é público por finalidade de publicação, limitado a 5 MiB e JPEG/PNG/WebP. Envio/alteração exigem editor/dono; exclusão exige dono, sempre na pasta do site correspondente.
 - PR #21 implementou o salvamento de `alt`; PR #26 adicionou o campo `legenda` separado e o botão **Salvar textos** para gravar ambos. A legenda aparece no portfólio e no banner quando preenchida.
 - CI básico (PR #13), Turnstile FDS (PR #18), salvamento de descrição (PR #21), helpers privados (PR #24) e matriz de papéis (PR #41) têm execuções GitHub Actions consultadas com conclusão SUCCESS.
-- A matriz dono/editor/leitor foi aplicada no painel e no RLS compartilhado pela migration `20261214120000_admin_roles_least_privilege`; FDS PR #41 e Move PR #32 estão mescladas.
+- A matriz dono/editor/leitor foi aplicada no painel e no RLS compartilhado pela migration `20261214150441_admin_roles_least_privilege`; FDS PR #41 e Move PR #32 estão mescladas.
 
 ### Pendências confirmadas ou decisões necessárias
 
@@ -39,8 +39,8 @@
 4. **Backup das imagens — decisão:** não implementar exportação/restauração dos arquivos binários do Storage nesta etapa. O responsável mantém cópias originais de todas as imagens em uma pasta própria e poderá reenviá-las se necessário. O backup atual continua cobrindo conteúdo, metadados e URLs; essa limitação é conhecida e aceita. Não tratar como pendência recorrente, salvo se o processo de armazenamento local mudar.
 5. **Chave pública Supabase:** o frontend ainda usa a chave pública legada `anon`. Planejar migração para chave publishable coordenada entre os dois sites e demais clientes do projeto compartilhado; a chave pública não é segredo.
 6. **Cofre:** o advisor informa que `cofre.acesso` não tem chave primária e que as três tabelas do schema `cofre` não têm policies. A consulta confirmou RLS ativo e grants apenas para `postgres`; não há evidência de exposição direta a `anon`/ `authenticated`. Tratar como revisão de desenho, não como falha pública confirmada.
-8. **Papéis editor/leitor:** os testes automatizados foram simulados; validar operações com contas reais somente quando forem criadas, preferencialmente em ambiente de teste.
-7. **DNS e domínio:** não foram alterados nem auditados nesta rodada; manter como trilha separada, sem bloquear as demais correções.
+7. **Papéis editor/leitor:** os testes automatizados foram simulados; validar operações com contas reais somente quando forem criadas, preferencialmente em ambiente de teste.
+8. **DNS e domínio:** não foram alterados nem auditados nesta rodada; manter como trilha separada, sem bloquear as demais correções.
 
 ### Decisão registrada — fora das pendências recorrentes
 
@@ -62,7 +62,7 @@ A proteção contra senhas vazadas do Supabase Auth foi adiada por decisão do r
 
 ### Limites desta auditoria
 
-- A inspeção foi somente leitura, exceto pela migration `20261214120000_admin_roles_least_privilege`, aplicada para reforçar as policies RLS dos papéis. Nenhum grant, dado, segredo, DNS ou configuração de autenticação foi alterado.
+- A inspeção foi somente leitura, exceto pela migration `20261214150441_admin_roles_least_privilege`, aplicada para reforçar as policies RLS dos papéis. Nenhum grant, dado, segredo, DNS ou configuração de autenticação foi alterado.
 - As funções Edge estão ativas. O responsável realizou os testes manuais; a auditoria confirmou três registros FDS e três Move no banco, sem repetir envios para não criar dados adicionais.
 - Os testes de CI citados são os dos commits/PRs identificados; não equivalem a teste completo de todos os fluxos em aparelho real.
 - Não foram executados testes reais de login com contas editor/leitor (não existem perfis desses níveis em produção), testes de login/MFA com TOTP real, restauração do Storage ou auditoria externa de cabeçalhos HTTP.
