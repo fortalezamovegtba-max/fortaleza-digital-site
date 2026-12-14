@@ -94,3 +94,9 @@ Detalhes importantes:
 
 - Quando existirem contas reais de editor/leitor, validar login e operações permitidas/negadas em cada papel, sem usar contas de produção para testes destrutivos.
 - A decisão sobre MFA obrigatório, recuperação e configuração de sessão permanece pendente conforme as seções anteriores.
+
+
+## Registro de versão da migration — 14/12/2026
+
+- A migration de permissões foi aplicada no Supabase com a versão `20261214150441_admin_roles_least_privilege`.
+- FDS PR #42 alinhou o nome do arquivo SQL versionado ao histórico de produção; merge commit `d2a42931c92024cf7d3df7b83b8ab4e291e4a869`. O SQL não foi reaplicado.
