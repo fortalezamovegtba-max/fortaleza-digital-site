@@ -1,7 +1,7 @@
 /* Site da Fortaleza Digital Security: lê tudo do banco novo (tabelas site_*). Sem código dentro do HTML; textos entram como texto (nunca como HTML). */
 (function () {
   'use strict';
-  var C = window.FD_CONFIG, SITE = 'digital', CACHE = 'fd-dados-v2';
+  var C = window.FD_CONFIG, SITE = 'digital', CACHE = 'fd-dados-v3';
   var sb = window.supabase ? window.supabase.createClient(C.SUPABASE_URL, C.SUPABASE_ANON_KEY) : null;
   var $ = function (id) { return document.getElementById(id); };
   var ordemPadrao = ['servicos', 'portfolio', 'aplicativos', 'equipe', 'contato'];
@@ -39,7 +39,11 @@
     $('lightbox-descricao').textContent = descricao || '';
     var ac = limpar($('lightbox-acoes')); (acoes || []).forEach(function (a) { ac.appendChild(a); });
     var fx = limpar($('lightbox-fotos'));
-    (fotos || []).forEach(function (f) { fx.appendChild(el('img', { src: f.url, alt: f.alt || nomeAlt || '', loading: 'lazy' })); });
+    (fotos || []).forEach(function (f) {
+      var figura = el('figure', { class: 'lightbox-foto' }, [el('img', { src: f.url, alt: f.alt || nomeAlt || '', loading: 'lazy' })]);
+      if (f.legenda) figura.appendChild(el('figcaption', { class: 'foto-legenda', text: f.legenda }));
+      fx.appendChild(figura);
+    });
     lb.hidden = false;
   }
   function fecharJanela() { lb.hidden = true; }
@@ -76,7 +80,10 @@
     lista.forEach(function (p) {
       porId[p.id] = p;
       var fotos = fotosDe('item-portfolio', p.id);
-      var capa = fotos.length ? el('img', { src: fotos[0].url, alt: fotos[0].alt || p.titulo || '', class: 'portfolio-img', loading: 'lazy' }) : el('div', { class: 'portfolio-img-placeholder', text: 'Sem foto' });
+      var capa = fotos.length ? el('figure', { class: 'portfolio-foto' }, [
+        el('img', { src: fotos[0].url, alt: fotos[0].alt || p.titulo || '', class: 'portfolio-img', loading: 'lazy' }),
+        fotos[0].legenda ? el('figcaption', { class: 'foto-legenda', text: fotos[0].legenda }) : null
+      ]) : el('div', { class: 'portfolio-img-placeholder', text: 'Sem foto' });
       var card = el('button', { type: 'button', class: 'portfolio-card' }, [capa, el('div', { class: 'portfolio-card-body' }, [
         el('h3', { text: p.titulo || '' }), el('p', { text: p.texto || '' }),
         fotos.length > 1 ? el('span', { class: 'portfolio-card-count', text: fotos.length + ' fotos — toque para ver' }) : null])]);
@@ -178,7 +185,7 @@
         sb.from('site_texts').select('key,value').eq('site', SITE),
         sb.from('site_settings').select('sections_order,sections_off').eq('site', SITE).maybeSingle(),
         sb.from('site_itens').select('id,colecao,titulo,subtitulo,texto,preco,link,extra,position').eq('site', SITE).eq('live', true).order('position'),
-        sb.from('site_fotos').select('id,grupo,ref,url,alt,position').eq('site', SITE).eq('live', true).order('position')
+        sb.from('site_fotos').select('id,grupo,ref,url,alt,legenda,position').eq('site', SITE).eq('live', true).order('position')
       ]);
       r.forEach(function (x) { if (x.error) throw x.error; });
       D = { textos: r[0].data || [], settings: r[1].data || null, itens: r[2].data || [], fotos: r[3].data || [] };
