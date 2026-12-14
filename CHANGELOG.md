@@ -7,3 +7,5 @@
 - Registrados os testes aprovados dos PRs #13, #18, #21 e #24.
 - Registradas como pendentes: proteção contra senhas vazadas, decisão sobre MFA obrigatório, legenda visível de fotos, conferência de cabeçalhos HTTP e validação do backup de imagens.
 - Nenhuma alteração de produção foi realizada durante esta atualização documental.
+
+- Uniformizada a CSP via meta tag em todas as 13 páginas HTML com `<head>`; adicionados teste automatizado de cobertura e workflow dedicado. Cabeçalhos HTTP de resposta continuam pendentes da ativação da zona Cloudflare.
