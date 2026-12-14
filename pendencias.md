@@ -3,6 +3,7 @@
 - **Turnstile:** validação manual concluída nos dois sites. Foram confirmados três registros de formulário em cada site (seis no total) no Supabase. Não é necessário novo envio de teste nesta rodada.
 - **Backup de imagens:** por decisão do responsável, não será desenvolvido backup adicional dos arquivos binários do Storage. As imagens originais já são guardadas em uma pasta própria e podem ser reenviadas. O backup atual de conteúdo/metadados permanece como está.
 - **Documentação contínua:** novas correções, resultados de testes, merges e decisões devem ser registrados nesta documentação conforme a auditoria avançar. Preservar o histórico abaixo.
+- **Registro da atualização documental:** PR #36 mesclada em 14/12/2026 (merge commit `51ac8d367d66d932c27037021feb0f17078d8389`). Testes `Sintaxe JavaScript`, `Gitleaks`, `testes` e `Cobertura CSP das páginas HTML`: todos SUCCESS.
 
 # Pendências — Fortaleza Digital Security
 
