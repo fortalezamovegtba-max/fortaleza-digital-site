@@ -38,4 +38,4 @@ O responsável informou que cadastrou o segredo do Turnstile e enviou um formul�
 
 Consulte [pendencias.md](pendencias.md) para o estado detalhado, evidências, decisões pendentes e histórico. O [CHANGELOG.md](CHANGELOG.md) registra as principais alterações concluídas.
 
-**Atenção:** o campo de descrição salvo pelo painel é o atributo acessível `alt`; uma legenda visível junto da foto ainda não foi implementada. A proteção contra senhas vazadas do Supabase Auth também continua desativada e a obrigatoriedade de MFA ainda depende de decisão.
+**Atenção:** o campo de descrição salvo pelo painel é o atributo acessível `alt`; uma legenda visível junto da foto ainda não foi implementada. A obrigatoriedade de MFA ainda depende de decisão.
