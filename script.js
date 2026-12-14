@@ -165,7 +165,10 @@
     var secs = {}; main.querySelectorAll(':scope > [data-sec]').forEach(function (e) { secs[e.getAttribute('data-sec')] = e; });
     var ord = String(s.sections_order || '').split(',').filter(function (x) { return secs[x]; });
     ordemPadrao.forEach(function (x) { if (ord.indexOf(x) < 0) ord.push(x); });
-    ord.forEach(function (id) { main.appendChild(secs[id]); });
+    // A seção Contato não pode ser movida: mover recarrega a caixa anti-robô (iframe). As outras se ajeitam em volta.
+    var fixa = secs.contato, i = ord.indexOf('contato');
+    ord.slice(0, i).forEach(function (id) { main.insertBefore(secs[id], fixa); });
+    ord.slice(i + 1).reverse().forEach(function (id) { main.insertBefore(secs[id], fixa.nextSibling); });
     var nav = document.querySelector('.site-nav'), links = {};
     nav.querySelectorAll('[data-nav]').forEach(function (a) { links[a.getAttribute('data-nav')] = a; });
     ord.forEach(function (id) {
