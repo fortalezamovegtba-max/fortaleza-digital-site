@@ -151,3 +151,17 @@ Pendências para uma futura validação de integração:
 5. Teste da proteção contra remoção ou rebaixamento do último dono.
 
 Nenhuma alteração foi feita nas contas, perfis, fatores MFA, dados ou configurações de produção durante esta validação complementar.
+
+## Automação de testes isolados no GitHub Actions
+
+Foi preparada uma rotina de integração gratuita, executada em cada Pull Request relevante:
+- Sobe uma instância local e descartável do Supabase dentro do executor do GitHub Actions.
+- Usa banco, Auth e Edge Function locais, com contas fictícias e senhas exclusivas de teste.
+- Direciona convites para o serviço local de captura de e-mails (Mailpit), sem SMTP de produção.
+- Aplica as migrações administrativas reais sobre uma estrutura-base sintética de teste.
+- Executa testes de login, RLS, isolamento entre os sites, convite, conta compartilhada, alteração de papel, revogação e MFA TOTP.
+- Executa também os testes automatizados das regras da interface.
+
+A estrutura-base de teste é uma fixture sintética, não uma cópia de dados nem um dump completo do banco de produção. Por isso, os resultados comprovam o comportamento do código e das políticas reproduzidas no ambiente local; não substituem uma futura conferência de equivalência integral do esquema de produção.
+
+A rotina ainda precisa concluir sua primeira execução no GitHub Actions. Até a conclusão com resultado SUCCESS, os testes de integração real permanecem pendentes. O ambiente local é encerrado ao final, inclusive quando algum teste falha.
