@@ -41,7 +41,7 @@
 - **PR #22:** privilégios mínimos de `site_leads`; mesclada e conferida no banco.
 - **PR #24:** helpers RLS movidos para schema privado; mesclada e conferida no banco.
 - **PR #2:** permanece aberta, mas a proposta menciona o painel/Firestore antigo. A arquitetura atual é Supabase; não mesclar sem reavaliar o código e a finalidade.
-  
+
 ### Limites desta auditoria
 
 - Consultas Supabase desta atualização foram somente leitura. Nenhuma migração, grant, policy, dado, segredo, DNS ou configuração de autenticação foi alterada.
