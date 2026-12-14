@@ -5,6 +5,7 @@ import { readFileSync } from "node:fs";
 const gestao = readFileSync("painel/abas-gestao.js", "utf8");
 const site = readFileSync("script.js", "utf8");
 const antibot = readFileSync("turnstile-contato.js", "utf8");
+const html = readFileSync("index.html", "utf8");
 
 test("prévia usa sandbox sem permitir same-origin", () => {
   assert.match(gestao, /sandbox:\s*"allow-scripts"/);
@@ -28,6 +29,7 @@ test("site recebe dados apenas do documento pai e não acessa banco na prévia",
 
 test("Turnstile não é iniciado dentro da prévia e o formulário fica desativado", () => {
   assert.match(antibot, /painel-preview/);
+  assert.doesNotMatch(html, /challenges\\.cloudflare\\.com\\/turnstile/);
   assert.match(site, /Verificação Cloudflare ativa no site público/);
   assert.match(site, /enviar\.disabled = true/);
 });
