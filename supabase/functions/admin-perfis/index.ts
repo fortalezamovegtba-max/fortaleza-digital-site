@@ -126,7 +126,8 @@ Deno.serve(async (req: Request) => {
       user_id: targetUser.id, site, papel,
     });
     if (insertError) {
-      if (novoConvite) await admin.auth.admin.deleteUser(targetUser.id);
+      // Keep the Auth account intact: it may already be used by the other site.
+      // Without a site_perfis row, it has no access to this site's panel.
       return resposta(409, { erro: "perfil_nao_criado" }, origin);
     }
     return resposta(200, { ok: true, convite_enviado: novoConvite }, origin);
@@ -138,14 +139,14 @@ Deno.serve(async (req: Request) => {
   if (action === "alterar") {
     const papel = body.papel;
     if (!["dono", "editor", "leitor"].includes(String(papel))) return resposta(400, { erro: "papel" }, origin);
-    const { error } = await userClient.from("site_perfis")
-      .update({ papel }).eq("site", site).eq("user_id", targetId);
-    if (error) return resposta(409, { erro: "alteracao_recusada" }, origin);
+    const { data: updated, error } = await userClient.from("site_perfis")
+      .update({ papel }).eq("site", site).eq("user_id", targetId).select("user_id").maybeSingle();
+    if (error || !updated) return resposta(409, { erro: "alteracao_recusada" }, origin);
     return resposta(200, { ok: true }, origin);
   }
 
-  const { error } = await userClient.from("site_perfis")
-    .delete().eq("site", site).eq("user_id", targetId);
-  if (error) return resposta(409, { erro: "revogacao_recusada" }, origin);
+  const { data: removed, error } = await userClient.from("site_perfis")
+    .delete().eq("site", site).eq("user_id", targetId).select("user_id").maybeSingle();
+  if (error || !removed) return resposta(409, { erro: "revogacao_recusada" }, origin);
   return resposta(200, { ok: true }, origin);
 });
