@@ -25,22 +25,27 @@
       PN.limpar(grade);
       if (!lista.length) grade.appendChild(h("p", { class: "vazio", text: "Nenhuma foto ainda." }));
       lista.forEach(function (f, i) {
-        var alt = h("input", { type: "text", maxlength: "200", value: f.alt || "", placeholder: "Descreva a foto (ajuda quem usa leitor de tela)", "aria-label": "Descrição da foto " + (i + 1), disabled: somenteLeitura() });
+        var alt = h("input", { type: "text", maxlength: "200", value: f.alt || "", placeholder: "Descrição acessível da foto", "aria-label": "Descrição acessível da foto " + (i + 1), disabled: somenteLeitura() });
+        var legenda = h("input", { type: "text", maxlength: "300", value: f.legenda || "", placeholder: "Texto que aparecerá junto da foto no site", "aria-label": "Legenda visível da foto " + (i + 1), disabled: somenteLeitura() });
         var msgAlt = h("div", { class: "aviso" });
-        var salvarAlt = h("button", { type: "button", class: "btn mini forte", text: "Salvar descrição", disabled: somenteLeitura() || alt.value.trim() === String(f.alt || "").trim() });
-        alt.addEventListener("input", function () {
-          salvarAlt.disabled = somenteLeitura() || alt.value.trim() === String(f.alt || "").trim();
+        var salvarAlt = h("button", { type: "button", class: "btn mini forte", text: "Salvar textos", disabled: somenteLeitura() || (alt.value.trim() === String(f.alt || "").trim() && legenda.value.trim() === String(f.legenda || "").trim()) });
+        function atualizarBotaoTextos() {
+          salvarAlt.disabled = somenteLeitura() || (alt.value.trim() === String(f.alt || "").trim() && legenda.value.trim() === String(f.legenda || "").trim());
           PN.aviso(msgAlt, "", "");
-        });
+        }
+        alt.addEventListener("input", atualizarBotaoTextos);
+        legenda.addEventListener("input", atualizarBotaoTextos);
         salvarAlt.addEventListener("click", PN.ocupado(salvarAlt, async function () {
           var descricao = alt.value.trim().slice(0, 200);
+          var textoLegenda = legenda.value.trim().slice(0, 300);
           try {
-            ok(await sb.from("site_fotos").update({ alt: descricao }).eq("id", f.id));
+            ok(await sb.from("site_fotos").update({ alt: descricao, legenda: textoLegenda }).eq("id", f.id));
             f.alt = descricao;
+            f.legenda = textoLegenda;
             salvarAlt.disabled = true;
-            PN.aviso(msgAlt, "ok", "Descrição salva.");
+            PN.aviso(msgAlt, "ok", "Descrição e legenda salvas.");
           } catch (e) {
-            PN.aviso(msgAlt, "erro", PN.erroTxt(e, "Não foi possível salvar a descrição."));
+            PN.aviso(msgAlt, "erro", PN.erroTxt(e, "Não foi possível salvar os textos da foto."));
           }
         }));
         var bs = somenteLeitura() ? null : h("div", { class: "foto-botoes" },
@@ -50,7 +55,7 @@
           h("button", { type: "button", class: "btn mini perigo", text: "Remover", onclick: function (e) { remover(f, e.currentTarget); } }));
         grade.appendChild(h("div", { class: "foto" + (f.live ? "" : " escondida") },
           h("img", { src: f.url, alt: f.alt || "", loading: "lazy" }), f.live ? null : h("span", { class: "badge", text: "Escondida" }),
-          alt, somenteLeitura() ? null : h("div", { class: "linha-botoes esq" }, salvarAlt), msgAlt, bs));
+          alt, legenda, somenteLeitura() ? null : h("div", { class: "linha-botoes esq" }, salvarAlt), msgAlt, bs));
       });
       btnAdd.disabled = lista.length >= (o.max || 12);
       btnAdd.textContent = lista.length >= (o.max || 12) ? "Limite de fotos atingido" : "＋ Adicionar fotos";
@@ -85,7 +90,7 @@
         try {
           var url = await PN.enviarFoto(arq[i], o.grupo, o.maxLado || 1600);
           var pos = lista.length ? Math.max.apply(null, lista.map(function (x) { return x.position; })) + 1 : 0;
-          var novo = ok(await sb.from("site_fotos").insert({ site: C.site, grupo: o.grupo, ref: ref, url: url, alt: "", position: pos, live: true }).select().single());
+          var novo = ok(await sb.from("site_fotos").insert({ site: C.site, grupo: o.grupo, ref: ref, url: url, alt: "", legenda: "", position: pos, live: true }).select().single());
           lista.push(novo); feitas++;
         } catch (e) { console.error(e); erros.push((arq[i].name || "foto") + ": " + PN.erroTxt(e, e && e.message)); }
       }
