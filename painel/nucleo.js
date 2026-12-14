@@ -171,10 +171,13 @@
   }
 
   function podeEditar() { return PN.e.papel === "dono" || PN.e.papel === "editor"; }
+  function podeApagar() { return PN.e.papel === "dono"; }
+  function podeVerContatos() { return PN.e.papel === "dono" || PN.e.papel === "editor"; }
   function ehDono() { return PN.e.papel === "dono"; }
 
   Object.assign(PN, { h: h, $: $, limpar: limpar, quando: quando, ok: ok, erroTxt: erroTxt, toast: toast, aviso: aviso, ocupado: ocupado, confirmar: confirmar,
-    validar: validar, otimizarFoto: otimizarFoto, enviarFoto: enviarFoto, urlFoto: urlFoto, uuid: uuid, podeEditar: podeEditar, ehDono: ehDono });
+    validar: validar, otimizarFoto: otimizarFoto, enviarFoto: enviarFoto, urlFoto: urlFoto, uuid: uuid,
+    podeEditar: podeEditar, podeApagar: podeApagar, podeVerContatos: podeVerContatos, ehDono: ehDono });
 
   /* ---------- telas ---------- */
   var TELAS = ["login", "codigo", "senha", "semacesso", "painel"];
