@@ -43,11 +43,11 @@ test("todas as páginas HTML com head definem uma política de referência", asy
   const checked = [];
   for (const file of files) {
     const source = await readFile(file, "utf8");
-    if (!/<head\\b/i.test(source)) continue;
+    if (!/<head\b/i.test(source)) continue;
     checked.push(file);
     assert.match(
       source,
-      /<meta\\s+name=["']referrer["']\\s+content=["'](?:strict-origin-when-cross-origin|no-referrer)["']/i,
+      /<meta\s+name=["']referrer["']\s+content=["'](?:strict-origin-when-cross-origin|no-referrer)["']/i,
       "política de referência ausente ou inesperada em " + file
     );
   }
