@@ -75,10 +75,10 @@
     var frame = h("iframe", {
       class: "previa-frame", title: "Prévia da página inicial do site",
       loading: "lazy", referrerpolicy: "no-referrer",
-      sandbox: "allow-scripts allow-forms allow-popups"
+      sandbox: "allow-scripts"
     });
     var estadoPrevia = h("p", { class: "dica previa-estado", text: "Carregando a página pública…" });
-    frame.addEventListener("load", function () { estadoPrevia.textContent = "Prévia carregada. Links e formulários podem ser visualizados, mas não use a prévia para enviar dados reais."; });
+    frame.addEventListener("load", function () { estadoPrevia.textContent = "Prévia carregada em modo somente visual. Links, formulários e navegação ficam bloqueados por segurança."; });
     quadro.appendChild(frame); previa.appendChild(estadoPrevia); previa.appendChild(quadro);
     var botaoPrevia = previa.querySelector("button");
     function atualizarPrevia() {
