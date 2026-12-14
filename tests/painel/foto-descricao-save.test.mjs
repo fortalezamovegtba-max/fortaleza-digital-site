@@ -53,6 +53,7 @@ async function montar({ falhar = false } = {}) {
     abas: [],
     aba(def) { this.abas.push(def); },
     podeEditar() { return true; },
+    podeApagar() { return true; },
     h: criarNo,
     ok(res) { if (res.error) throw res.error; return res.data; },
     limpar(no) { no.children = []; return no; },
