@@ -521,4 +521,4 @@ Esta seção prevalece sobre notas históricas anteriores quando houver divergê
 - Edge Function `admin-perfis` publicada na versão 4 com JWT obrigatório, validação de dono por site, verificação MFA AAL2 quando o usuário já possui TOTP e mutações de perfis sob RLS da sessão autenticada.
 - Painel dos dois sites recebeu gerenciamento de perfis: convite de editor/leitor, alteração de papel e revogação de acesso. O perfil do próprio dono não pode ser alterado pela interface nem pela função.
 - Convite pode criar conta nova ou associar conta Auth existente. Revogar não exclui a conta Auth nem altera o perfil no outro site.
-- Pendente: CI, revisão e merge das PRs; teste real de convite/e-mail/login com contas autorizadas. Nenhuma conta real foi criada ou alterada.
+- Concluído: FDS PR #46 mesclada (`1310350d114aebeb31f2cb7c9295ccf3603a504b`) e Move PR #36 mesclada (`c4c392133859d6034cd93c1465c2e8e44c4ab9e9`); CI aprovada e publicação dos arquivos do painel confirmada nos dois sites. Pendente apenas o teste real de convite/e-mail/login com destinatários autorizados. Nenhuma conta real foi criada ou alterada.
