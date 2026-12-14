@@ -66,4 +66,3 @@ test('interface restringe contatos e backup aos papéis autorizados', () => {
 test('interface mostra ações de exclusão somente ao dono', () => {
   assert.ok((conteudo.match(/PN\.podeApagar\(\)\s*\?/g) || []).length >= 3);
 });
-
