@@ -25,6 +25,7 @@
 - PR #21 implementou o salvamento de `alt`; PR #26 adicionou o campo `legenda` separado e o botão **Salvar textos** para gravar ambos. A legenda aparece no portfólio e no banner quando preenchida.
 - CI básico (PR #13), Turnstile FDS (PR #18), salvamento de descrição (PR #21), helpers privados (PR #24) e matriz de papéis (PR #41) têm execuções GitHub Actions consultadas com conclusão SUCCESS.
 - A matriz dono/editor/leitor foi aplicada no painel e no RLS compartilhado pela migration `20261214150441_admin_roles_least_privilege`; FDS PR #41 e Move PR #32 estão mescladas.
+- O nome do arquivo da migration foi alinhado ao registro real do Supabase pela FDS PR #42, mesclada com commit d2a42931c92024cf7d3df7b83b8ab4e291e4a869; não houve reaplicação do SQL.
 
 ### Pendências confirmadas ou decisões necessárias
 
