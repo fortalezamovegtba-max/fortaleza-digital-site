@@ -1,0 +1,128 @@
+name: Testes isolados de acesso administrativo
+
+on:
+  pull_request:
+    paths:
+      - "supabase/functions/admin-perfis/**"
+      - "supabase/migrations/**"
+      - "painel/**"
+      - "tests/painel/**"
+      - "tests/supabase/**"
+      - ".github/workflows/admin-perfis-integration.yml"
+  push:
+    branches: [main]
+    paths:
+      - "supabase/functions/admin-perfis/**"
+      - "supabase/migrations/**"
+      - "painel/**"
+      - "tests/painel/**"
+      - "tests/supabase/**"
+      - ".github/workflows/admin-perfis-integration.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: admin-perfis-local-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  integracao-local:
+    name: Auth, RLS, convites e MFA em ambiente descartável
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Baixar Fortaleza Digital Security
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Baixar testes de interface da Fortaleza Move
+        run: git clone --depth 1 https://github.com/fortalezamovegtba-max/fortaleza-move-site.git ../fortaleza-move-site
+
+      - name: Preparar Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: "22"
+
+      - name: Instalar Supabase CLI
+        uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13
+        with:
+          version: ^3
+
+      - name: Preparar projeto Supabase local descartável
+        run: |
+          mkdir -p /tmp/supabase-ci
+          cp -a supabase/. /tmp/supabase-ci/
+          rm -rf /tmp/supabase-ci/migrations
+          sed -i '1i project_id = "fortaleza-ci"' /tmp/supabase-ci/config.toml
+
+      - name: Iniciar serviços locais do Supabase
+        working-directory: /tmp/supabase-ci
+        env:
+          SUPABASE_TELEMETRY_DISABLED: "1"
+        run: |
+          supabase start -x studio,logflare,vector,imgproxy
+          supabase status --env >> "$GITHUB_ENV"
+
+      - name: Instalar cliente PostgreSQL
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Montar banco sintético e aplicar migrações reais
+        env:
+          PGPASSWORD: postgres
+        run: |
+          set -euo pipefail
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f tests/supabase/bootstrap.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261214001418_site_helpers_private_schema.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261214002954_site_restaurar_private_helper.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261214150441_admin_roles_least_privilege.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -f supabase/migrations/20261214152112_site_perfis_lock_last_owner_and_least_privilege.sql
+          psql "$DB_URL" -v ON_ERROR_STOP=1 -c "CREATE TRIGGER site_perfis_ultimo_dono BEFORE UPDATE OR DELETE ON public.site_perfis FOR EACH ROW EXECUTE FUNCTION public.site_perfis_ultimo_dono();"
+
+      - name: Iniciar Edge Function somente no Supabase local
+        working-directory: /tmp/supabase-ci
+        run: |
+          set -euo pipefail
+          API_URL="${API_URL:-http://127.0.0.1:54321}"
+          ANON_KEY="${ANON_KEY:-${PUBLISHABLE_KEY:-}}"
+          SERVICE_ROLE_KEY="${SERVICE_ROLE_KEY:-${SECRET_KEY:-}}"
+          test -n "$ANON_KEY"
+          test -n "$SERVICE_ROLE_KEY"
+          cat > .env.test <<EOF
+          SUPABASE_URL=$API_URL
+          SUPABASE_ANON_KEY=$ANON_KEY
+          SUPABASE_SERVICE_ROLE_KEY=$SERVICE_ROLE_KEY
+          EOF
+          supabase functions serve admin-perfis --env-file .env.test > /tmp/admin-perfis-edge.log 2>&1 &
+          echo $! > /tmp/admin-perfis-edge.pid
+          for tentativa in $(seq 1 60); do
+            if curl --silent --output /dev/null "$API_URL/functions/v1/admin-perfis"; then
+              exit 0
+            fi
+            sleep 2
+          done
+          cat /tmp/admin-perfis-edge.log
+          exit 1
+
+      - name: Testar permissões simuladas da interface FDS
+        run: node --test tests/painel/*.test.mjs
+
+      - name: Testar permissões simuladas da interface Move
+        working-directory: ../fortaleza-move-site
+        run: node --test tests/painel/*.test.mjs
+
+      - name: Testar login real, RLS, convites locais, revogação e MFA TOTP
+        env:
+          API_URL: ${{ env.API_URL }}
+          ANON_KEY: ${{ env.ANON_KEY }}
+          PUBLISHABLE_KEY: ${{ env.PUBLISHABLE_KEY }}
+          SERVICE_ROLE_KEY: ${{ env.SERVICE_ROLE_KEY }}
+          SECRET_KEY: ${{ env.SECRET_KEY }}
+        run: node tests/supabase/admin-perfis.integration.mjs
+
+      - name: Encerrar ambiente local e descartar os dados de teste
+        if: always()
+        working-directory: /tmp/supabase-ci
+        run: supabase stop --no-backup
