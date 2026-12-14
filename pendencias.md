@@ -1,3 +1,9 @@
+## Atualização de decisões e validações — 14/12/2026
+
+- **Turnstile:** validação manual concluída nos dois sites. Foram confirmados três registros de formulário em cada site (seis no total) no Supabase. Não é necessário novo envio de teste nesta rodada.
+- **Backup de imagens:** por decisão do responsável, não será desenvolvido backup adicional dos arquivos binários do Storage. As imagens originais já são guardadas em uma pasta própria e podem ser reenviadas. O backup atual de conteúdo/metadados permanece como está.
+- **Documentação contínua:** novas correções, resultados de testes, merges e decisões devem ser registrados nesta documentação conforme a auditoria avançar. Preservar o histórico abaixo.
+
 # Pendências — Fortaleza Digital Security
 
 > Situação consolidada em 14/12/2026. A seção **Situação atual** abaixo prevalece sobre anotações históricas posteriores, que foram mantidas para preservar o histórico da auditoria.
@@ -9,7 +15,7 @@
 
 - Supabase ativo e saudável; migrações de produção listadas até `20261214002954_site_restaurar_private_helper`.
 - Tabelas públicas do site com RLS habilitado. A leitura anônima de fotos e itens está limitada a registros com `live = true`; posts públicos dependem de `publicado = true`.
-- Formulários FDS e Move usam funções Edge separadas. `contato-publico` está ACTIVE (versão 5) e `contato-publico-move` está ACTIVE (versão 3). O responsável informou que cadastrou o segredo Turnstile e enviou um formulário de teste. Nenhum valor de segredo foi lido.
+- Formulários FDS e Move usam funções Edge separadas. `contato-publico` está ACTIVE (versão 5) e `contato-publico-move` está ACTIVE (versão 3). Em 14/12/2026, foram confirmados no banco três envios de formulário do FDS e três da Move (seis registros no total). O conteúdo pessoal dos registros não foi exposto nesta documentação. Nenhum valor de segredo foi lido.
 - `site_leads`: RLS ativo; `anon` não tem acesso direto à tabela; `authenticated` pode ler/excluir conforme RLS e atualizar somente a coluna `lida`; a gravação do formulário usa `service_role` dentro da Edge Function.
 - O trigger `site_leads_freio` usa advisory transaction lock por site e mantém os limites de 20 envios/10 minutos e 200/24 horas. A coluna `criado_em` tem default `now()`; as Edge Functions não recebem nem enviam esse campo.
 - As duas RPCs antigas de snapshot `crm_snapshot_assumir` e `crm_snapshot_gravar` só permitem EXECUTE a `service_role` e `postgres`. Os helpers de autorização do site foram movidos para o schema privado; as policies continuam referenciando os helpers.
