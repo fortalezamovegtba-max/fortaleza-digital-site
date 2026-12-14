@@ -11,3 +11,5 @@
 - Uniformizada a CSP via meta tag em todas as 13 páginas HTML com `<head>`; adicionados teste automatizado de cobertura e workflow dedicado. Cabeçalhos HTTP de resposta continuam pendentes da ativação da zona Cloudflare.
 
 - PR #19 da Fortaleza Move mesclada em 14/12/2026; documentação FDS atualizada para registrar a integração e o bloqueio pendente de check obrigatório no PR #12.
+
+- PR #12 da auditoria FDS mesclada após corrigir a publicação do status clássico `Sintaxe JavaScript` exigido pela proteção da `main`; nenhuma regra de proteção foi desativada.
