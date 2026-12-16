@@ -1,0 +1,5 @@
+# GitHub Pages: nao publicar codigo de servidor, testes nem anotacoes. Arquivos ocultos ja ficam de fora.
+exclude:
+  - supabase
+  - tests
+  - README.md
