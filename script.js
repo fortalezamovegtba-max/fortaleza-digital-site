@@ -240,10 +240,10 @@
 
   if (PREVIEW) {
     window.addEventListener('message', function (ev) {
-      if (ev.source !== parent || !ev.data || ev.data.type !== 'fortaleza-preview-data' || ev.data.site !== SITE || !ev.data.dados) return;
+      if (ev.origin !== 'https://fortalezadigitalsecurity.com.br' || ev.source !== parent || !ev.data || ev.data.type !== 'fortaleza-preview-data' || ev.data.site !== SITE || !ev.data.dados) return;
       D = ev.data.dados;
       desenhar();
-      window.parent.postMessage({ type: 'fortaleza-preview-ready', site: SITE }, '*');
+      window.parent.postMessage({ type: 'fortaleza-preview-ready', site: SITE }, 'https://fortalezadigitalsecurity.com.br');
     });
     document.addEventListener('click', function (ev) {
       var a = ev.target.closest && ev.target.closest('a');

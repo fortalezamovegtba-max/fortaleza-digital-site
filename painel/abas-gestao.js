@@ -99,10 +99,13 @@
       };
     }
     function enviarDadosPrevia() {
-      if (!frame.contentWindow) return;
+      if (!frame.contentWindow || !origemPrevia) return;
       estadoPrevia.textContent = "Carregando conteúdo público…";
       dadosPublicosPrevia().then(function (dados) {
-        frame.contentWindow.postMessage({ type: "fortaleza-preview-data", site: C.site, dados: dados }, "*");
+        // Quadro sandbox sem allow-same-origin tem origem opaca: o navegador
+        // só entrega com "*". Destino já validado em atualizarPrevia (origem
+        // oficial exata) e o conteúdo é só público (live/publicado).
+        frame.contentWindow.postMessage({ type: "fortaleza-preview-data", site: C.site, dados: dados }, "*"); // nosemgrep: javascript.browser.security.wildcard-postmessage.wildcard-postmessage
       }).catch(function (e) {
         console.error("Prévia pública:", e);
         estadoPrevia.textContent = "Não foi possível carregar os dados públicos. Atualize a prévia ou tente novamente.";
@@ -113,7 +116,7 @@
       enviarDadosPrevia();
     });
     window.addEventListener("message", function (ev) {
-      if (ev.source !== frame.contentWindow || !ev.data || ev.data.type !== "fortaleza-preview-ready" || ev.data.site !== C.site) return;
+      if (ev.origin !== "null" || ev.source !== frame.contentWindow || !ev.data || ev.data.type !== "fortaleza-preview-ready" || ev.data.site !== C.site) return;
       estadoPrevia.textContent = "Prévia carregada em modo somente visual. A proteção do formulário continua ativa no site público.";
     });
     function atualizarPrevia() {
