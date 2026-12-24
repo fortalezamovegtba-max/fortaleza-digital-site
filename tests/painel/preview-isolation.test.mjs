@@ -33,3 +33,19 @@ test("Turnstile não é iniciado dentro da prévia e o formulário fica desativa
   assert.match(site, /Verificação Cloudflare ativa no site público/);
   assert.match(site, /enviar\.disabled = true/);
 });
+
+test("postMessage da prévia valida origem exata dos dois lados (triagem Auto XDR 24/12/2026)", () => {
+  // Site (dentro do quadro): só aceita mensagem da origem oficial do painel
+  // e responde só para essa origem, nunca para "*".
+  assert.match(site, /ev\.origin !== 'https:\/\/fortalezadigitalsecurity\.com\.br'/);
+  assert.match(site, /postMessage\(\{ type: 'fortaleza-preview-ready', site: SITE \}, 'https:\/\/fortalezadigitalsecurity\.com\.br'\)/);
+  assert.doesNotMatch(site, /postMessage\([^)]*'\*'/);
+  // Painel: o quadro é sandbox sem allow-same-origin, então a origem dele é
+  // opaca ("null"); além da origem, confere que a fonte é o próprio quadro.
+  assert.match(gestao, /ev\.origin !== "null"/);
+  assert.match(gestao, /ev\.source !== frame\.contentWindow/);
+  // Envio do painel: destino validado antes (origem oficial) e só dados públicos;
+  // "*" é inevitável para quadro de origem opaca e fica registrado no código.
+  assert.match(gestao, /if \(!frame\.contentWindow \|\| !origemPrevia\) return;/);
+  assert.match(gestao, /nosemgrep: javascript\.browser\.security\.wildcard-postmessage/);
+});

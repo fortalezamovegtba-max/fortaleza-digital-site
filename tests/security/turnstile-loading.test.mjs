@@ -22,7 +22,7 @@ test('scripts locais mantêm a ordem de dependência e defer dentro do head', ()
   for (const nome of nomes) {
     const pos = head.indexOf('src="' + nome + '"');
     assert.ok(pos > anterior, nome + ' ausente ou fora da ordem no head');
-    const inicio = head.lastIndexOf('<script', pos);
+    const inicio = head.lastIndexOf('<script', pos); // nosemgrep: javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag (teste le o proprio index.html; nada entra no DOM)
     const fim = head.indexOf('>', pos);
     assert.match(head.slice(inicio, fim), /\bdefer\b/, nome + ' precisa usar defer');
     anterior = pos;
@@ -30,5 +30,17 @@ test('scripts locais mantêm a ordem de dependência e defer dentro do head', ()
   const corpo = html.slice(html.indexOf('</head>') + 7);
   for (const src of [api, ...nomes]) {
     assert.equal(corpo.includes('src="' + src + '"'), false, src + ' não deve ser carregado no fim do body');
+  }
+});
+test('preconnect/dns-prefetch não carregam arquivo: SRI não se aplica e fica registrado', () => {
+  // missing-integrity (Auto XDR 24/12/2026): preconnect e dns-prefetch só
+  // preparam a conexão, não baixam script/estilo; integrity não existe p/ eles.
+  // O script externo real (Turnstile) é dinâmico da Cloudflare, sem SRI estável,
+  // e já é limitado pela CSP script-src. Registro via nosemgrep justificado.
+  for (const rel of ['preconnect', 'dns-prefetch']) {
+    const linha = head.split('\n').find((l) => l.includes('rel="' + rel + '"'));
+    assert.ok(linha, rel + ' ausente');
+    assert.ok(linha.includes('nosemgrep: html.security.audit.missing-integrity'), rel + ' sem registro justificado');
+    assert.equal(linha.includes('integrity='), false, rel + ' não deve ter integrity falso');
   }
 });
